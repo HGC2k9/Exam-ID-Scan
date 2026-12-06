@@ -1,0 +1,13 @@
+[     970ms] [LOG] JQMIGRATE: Migrate is installed, version 3.4.1 @ https://toanmath.com/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1:2
+[    2348ms] [WARNING] Error with Permissions-Policy header: Unrecognized feature: 'attribution-reporting'. @ :1
+[    2349ms] [WARNING] Error with Permissions-Policy header: Unrecognized feature: 'shared-storage'. @ :1
+[    2349ms] [WARNING] Error with Permissions-Policy header: Unrecognized feature: 'shared-storage-select-url'. @ :1
+[    3774ms] [ERROR] Permissions policy violation: unload is not allowed in this document. @ https://static.xx.fbcdn.net/rsrc.php/v4/y9/r/gGl_NEP7Bdh.js:324
+[    3775ms] [ERROR] Permissions policy violation: unload is not allowed in this document. @ https://static.xx.fbcdn.net/rsrc.php/v4/y9/r/gGl_NEP7Bdh.js:324
+[    4216ms] [ERROR] Permissions policy violation: unload is not allowed in this document. @ https://static.xx.fbcdn.net/rsrc.php/v4/y9/r/gGl_NEP7Bdh.js:324
+[    4385ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://www.facebook.com/platform/plugin/page/logging/:1
+[    4387ms] [ERROR] ErrorUtils caught an error:
+
+Async request failed with error 404: Something went wrong. We're working on getting this fixed as soon as we can. You may be able to try again. when requesting /platform/plugin/page/logging/
+
+Subsequent non-fatal errors won't be logged; see https://fburl.com/debugjs. {column: 17844, clientTime: 1796058068, extra: Object, guardList: Array(1), hash: stzgm4} @ https://static.xx.fbcdn.net/rsrc.php/v4/y9/r/gGl_NEP7Bdh.js:84

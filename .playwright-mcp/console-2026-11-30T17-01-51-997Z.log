@@ -1,0 +1,24 @@
+[     525ms] [LOG] JQMIGRATE: Migrate is installed, version 3.4.1 @ https://toanmath.com/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1:2
+[     798ms] [WARNING] Error with Permissions-Policy header: Unrecognized feature: 'attribution-reporting'. @ :1
+[     798ms] [WARNING] Error with Permissions-Policy header: Unrecognized feature: 'shared-storage'. @ :1
+[     798ms] [WARNING] Error with Permissions-Policy header: Unrecognized feature: 'shared-storage-select-url'. @ :1
+[     798ms] [WARNING] Error with Permissions-Policy header: Unrecognized feature: 'attribution-reporting'. @ :1
+[     798ms] [WARNING] Error with Permissions-Policy header: Unrecognized feature: 'shared-storage'. @ :1
+[     798ms] [WARNING] Error with Permissions-Policy header: Unrecognized feature: 'shared-storage-select-url'. @ :1
+[     973ms] [WARNING] Error with Permissions-Policy header: Unrecognized feature: 'attribution-reporting'. @ :1
+[     974ms] [WARNING] Error with Permissions-Policy header: Unrecognized feature: 'shared-storage'. @ :1
+[     974ms] [WARNING] Error with Permissions-Policy header: Unrecognized feature: 'shared-storage-select-url'. @ :1
+[    1009ms] [ERROR] Permissions policy violation: unload is not allowed in this document. @ https://static.xx.fbcdn.net/rsrc.php/v4/y9/r/gGl_NEP7Bdh.js:324
+[    1009ms] [ERROR] Permissions policy violation: unload is not allowed in this document. @ https://static.xx.fbcdn.net/rsrc.php/v4/y9/r/gGl_NEP7Bdh.js:324
+[    1066ms] [ERROR] Permissions policy violation: unload is not allowed in this document. @ https://toanmath.com/wp-content/plugins/wonderplugin-pdf-embed/pdfjslight/web/jquery.js:2
+[    1078ms] [ERROR] Permissions policy violation: unload is not allowed in this document. @ https://static.xx.fbcdn.net/rsrc.php/v4/y9/r/gGl_NEP7Bdh.js:324
+[    1269ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://www.facebook.com/platform/plugin/page/logging/:1
+[    1270ms] [ERROR] ErrorUtils caught an error:
+
+Async request failed with error 404: Something went wrong. We're working on getting this fixed as soon as we can. You may be able to try again. when requesting /platform/plugin/page/logging/
+
+Subsequent non-fatal errors won't be logged; see https://fburl.com/debugjs. {column: 17844, clientTime: 1796058113, extra: Object, guardList: Array(1), hash: stzgm4} @ https://static.xx.fbcdn.net/rsrc.php/v4/y9/r/gGl_NEP7Bdh.js:84
+[    1795ms] [ERROR] Permissions policy violation: unload is not allowed in this document. @ https://static.xx.fbcdn.net/rsrc.php/v4iEpO4/y0/l/en_GB-j/OvYMV0k1mrS.js:516
+[    3419ms] [VERBOSE] [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o @ https://toanmath.com/wp-content/plugins/wonderplugin-pdf-embed/pdfjslight/web/viewer.html?v=2&disabledoc=1&disableopenfile=1&externallinktarget=2&file=https://toanmath.com/toanmath-pdf/de-thi-thu-tot-nghiep-thpt-2027-mon-toan-truong-le-thanh-tong-tp-hcm.pdf:1
+[    6293ms] [LOG] PDF 7242f33c836538488d1c540a01407bf5 [1.7 Adobe Acrobat Pro DC (32-bit) 21.1.20135 / Adobe Acrobat Pro DC (32-bit) 21.1.20135] (PDF.js: 2.12.313) @ https://toanmath.com/wp-content/plugins/wonderplugin-pdf-embed/pdfjslight/web/viewer.js?v=3.1:1579
+[   28901ms] [ERROR] Failed to load resource: net::ERR_NAME_NOT_RESOLVED @ https://cm.bluevoox.com/pixel?ptag=2&pid=133&tk=cac&cm=1&ext1=AdBflipoHyuvmaQCNuo1hjzBFCamJNSC_nxq4eQL84Tz9jjplhnnmD4bzFK3blFGwyf9HXWWi6j1G5HltDZjBw6HwA9GtdQCnG1WFvgmf6yU3MkmmUzPJl8Hig-A0BD7Qf8N4_LRcIIJ0oaAZ9EEJNujOsHFqac&google_gid=CAESEPRaVM9zhz6AxRCRucjdFgs&google_cver=1:1

@@ -1,0 +1,479 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - banner [ref=e8]:
+      - link [ref=e10] [cursor=pointer]:
+        - /url: https://toanmath.com/
+        - heading "TOANMATH.com" [level=2] [ref=e11]
+        - heading "Tài liệu và đề thi Toán THPT miễn phí" [level=3] [ref=e12]
+    - generic [ref=e13]:
+      - generic [ref=e14]:
+        - link "TOANMATH.com" [ref=e16] [cursor=pointer]:
+          - /url: /
+        - link "MENU" [ref=e17] [cursor=pointer]:
+          - /url: "#"
+        - text:                                          
+      - text:                                              
+  - generic [ref=e24]:
+    - main [ref=e25]:
+      - generic [ref=e26]:
+        - heading "Đề Thi Thử THPT Môn Toán" [level=1] [ref=e27]
+        - generic:
+          - insertion:
+            - iframe [ref=e29]
+        - generic [ref=e30]:
+          - paragraph [ref=e31]:
+            - text: Chuyên mục
+            - strong [ref=e32]: ĐỀ THI THỬ THPT MÔN TOÁN
+            - text: "bao gồm: Đề Thi Thử Tốt Nghiệp THPT Môn Toán, Đề Minh Họa Tốt Nghiệp THPT Môn Toán, Đề Tham Khảo Tốt Nghiệp THPT Môn Toán … của các trường Trung học Phổ thông, Sở GD&ĐT và Bộ GD&ĐT; giúp học sinh ôn thi tốt nghiệp Trung học Phổ thông Quốc gia, ôn thi tuyển sinh vào các trường Đại học – Cao đẳng."
+          - paragraph [ref=e33]:
+            - text: Các
+            - strong [ref=e34]: ĐỀ THI THỬ THPT MÔN TOÁN
+            - text: sẽ được TOANMATH.com cập nhật nhanh nhất và chuẩn xác nhất sau kỳ thi, bao gồm file PDF và file WORD (nếu có), có đầy đủ đáp án và lời giải chi tiết. Quý thầy, cô giáo và bạn đọc có thể chia sẻ thêm
+            - strong [ref=e35]: ĐỀ THI THỬ THPT MÔN TOÁN
+            - text: "bằng cách gửi về địa chỉ email: toanmath.com@gmail.com, nhằm tạo nguồn đề thi phong phú, đa dạng để các em học sinh tham khảo và rèn luyện."
+      - generic:
+        - insertion:
+          - generic:
+            - iframe
+      - generic [ref=e36]:
+        - article [ref=e38]:
+          - figure [ref=e39]:
+            - link "Đề thi thử tốt nghiệp THPT 2027 môn Toán trường Lê Thánh Tông – TP HCM" [ref=e40] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-thi-thu-tot-nghiep-thpt-2027-mon-toan-truong-le-thanh-tong-tp-hcm.html
+          - heading [level=3] [ref=e41]:
+            - link "Đề thi thử tốt nghiệp THPT 2027 môn Toán trường Lê Thánh Tông – TP HCM" [ref=e42] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-thi-thu-tot-nghiep-thpt-2027-mon-toan-truong-le-thanh-tong-tp-hcm.html
+          - generic [ref=e44]:
+            - generic [ref=e45]: 
+            - link "30/11/2026" [ref=e46] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11
+          - generic [ref=e47]:
+            - generic:
+              - paragraph:
+                - link "Đề thi thử tốt nghiệp THPT 2027 môn Toán trường Lê Thánh Tông – TP HCM":
+                  - /url: https://toanmath.com/2026/11/de-thi-thu-tot-nghiep-thpt-2027-mon-toan-truong-le-thanh-tong-tp-hcm.html
+        - article [ref=e49]:
+          - figure [ref=e50]:
+            - link "Đề KSCL định kỳ Toán 12 năm 2026 – 2027 trường THCS&THPT Nguyễn Khuyến – TP HCM" [ref=e51] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-kscl-dinh-ky-toan-12-nam-2026-2027-truong-thcsthpt-nguyen-khuyen-tp-hcm.html
+          - heading [level=3] [ref=e52]:
+            - link "Đề KSCL định kỳ Toán 12 năm 2026 – 2027 trường THCS&THPT Nguyễn Khuyến – TP HCM" [ref=e53] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-kscl-dinh-ky-toan-12-nam-2026-2027-truong-thcsthpt-nguyen-khuyen-tp-hcm.html
+          - generic [ref=e55]:
+            - generic [ref=e56]: 
+            - link "30/11/2026" [ref=e57] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11
+          - generic [ref=e58]:
+            - generic:
+              - paragraph:
+                - link "Đề KSCL định kỳ Toán 12 năm 2026 – 2027 trường THCS&THPT Nguyễn Khuyến – TP HCM":
+                  - /url: https://toanmath.com/2026/11/de-kscl-dinh-ky-toan-12-nam-2026-2027-truong-thcsthpt-nguyen-khuyen-tp-hcm.html
+      - generic [ref=e59]:
+        - article [ref=e61]:
+          - figure [ref=e62]:
+            - link "Đề KSCL ôn thi tốt nghiệp THPT 2027 môn Toán lần 1 cụm trường THPT – Phú Thọ" [ref=e63] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-kscl-on-thi-tot-nghiep-thpt-2027-mon-toan-lan-1-cum-truong-thpt-phu-tho.html
+          - heading [level=3] [ref=e64]:
+            - link "Đề KSCL ôn thi tốt nghiệp THPT 2027 môn Toán lần 1 cụm trường THPT – Phú Thọ" [ref=e65] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-kscl-on-thi-tot-nghiep-thpt-2027-mon-toan-lan-1-cum-truong-thpt-phu-tho.html
+          - generic [ref=e67]:
+            - generic [ref=e68]: 
+            - link "29/11/2026" [ref=e69] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11
+          - generic [ref=e70]:
+            - generic:
+              - paragraph:
+                - link "Đề KSCL ôn thi tốt nghiệp THPT 2027 môn Toán lần 1 cụm trường THPT – Phú Thọ":
+                  - /url: https://toanmath.com/2026/11/de-kscl-on-thi-tot-nghiep-thpt-2027-mon-toan-lan-1-cum-truong-thpt-phu-tho.html
+        - article [ref=e72]:
+          - figure [ref=e73]:
+            - link "Đề rèn kỹ năng Toán 12 lần 1 năm 2026 – 2027 trường THPT Ngô Sĩ Liên – Bắc Ninh" [ref=e74] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-ren-ky-nang-toan-12-lan-1-nam-2026-2027-truong-thpt-ngo-si-lien-bac-ninh.html
+          - heading [level=3] [ref=e75]:
+            - link "Đề rèn kỹ năng Toán 12 lần 1 năm 2026 – 2027 trường THPT Ngô Sĩ Liên – Bắc Ninh" [ref=e76] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-ren-ky-nang-toan-12-lan-1-nam-2026-2027-truong-thpt-ngo-si-lien-bac-ninh.html
+          - generic [ref=e78]:
+            - generic [ref=e79]: 
+            - link "18/11/2026" [ref=e80] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11
+          - generic [ref=e81]:
+            - generic:
+              - paragraph:
+                - link "Đề rèn kỹ năng Toán 12 lần 1 năm 2026 – 2027 trường THPT Ngô Sĩ Liên – Bắc Ninh":
+                  - /url: https://toanmath.com/2026/11/de-ren-ky-nang-toan-12-lan-1-nam-2026-2027-truong-thpt-ngo-si-lien-bac-ninh.html
+      - generic [ref=e82]:
+        - article [ref=e84]:
+          - figure [ref=e85]:
+            - link "Đề KTĐK Toán 12 năm 2026 – 2027 trường THCS&THPT Nguyễn Khuyến – TP HCM" [ref=e86] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-ktdk-toan-12-nam-2026-2027-truong-thcsthpt-nguyen-khuyen-tp-hcm.html
+          - heading [level=3] [ref=e87]:
+            - link "Đề KTĐK Toán 12 năm 2026 – 2027 trường THCS&THPT Nguyễn Khuyến – TP HCM" [ref=e88] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-ktdk-toan-12-nam-2026-2027-truong-thcsthpt-nguyen-khuyen-tp-hcm.html
+          - generic [ref=e90]:
+            - generic [ref=e91]: 
+            - link "17/11/2026" [ref=e92] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11
+          - generic [ref=e93]:
+            - generic:
+              - paragraph:
+                - link "Đề KTĐK Toán 12 năm 2026 – 2027 trường THCS&THPT Nguyễn Khuyến – TP HCM":
+                  - /url: https://toanmath.com/2026/11/de-ktdk-toan-12-nam-2026-2027-truong-thcsthpt-nguyen-khuyen-tp-hcm.html
+        - article [ref=e95]:
+          - figure [ref=e96]:
+            - link "Đề thi thử THPT QG 2027 môn Toán trường Lê Thánh Tông – TP HCM" [ref=e97] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-thi-thu-thpt-qg-2027-mon-toan-truong-le-thanh-tong-tp-hcm.html
+          - heading [level=3] [ref=e98]:
+            - link "Đề thi thử THPT QG 2027 môn Toán trường Lê Thánh Tông – TP HCM" [ref=e99] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-thi-thu-thpt-qg-2027-mon-toan-truong-le-thanh-tong-tp-hcm.html
+          - generic [ref=e101]:
+            - generic [ref=e102]: 
+            - link "17/11/2026" [ref=e103] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11
+          - generic [ref=e104]:
+            - generic:
+              - paragraph:
+                - link "Đề thi thử THPT QG 2027 môn Toán trường Lê Thánh Tông – TP HCM":
+                  - /url: https://toanmath.com/2026/11/de-thi-thu-thpt-qg-2027-mon-toan-truong-le-thanh-tong-tp-hcm.html
+      - generic [ref=e105]:
+        - article [ref=e107]:
+          - figure [ref=e108]:
+            - link "Đề kiểm tra Toán 12 lần 1 năm 2026 – 2027 trường THPT Trần Phú – Phú Thọ" [ref=e109] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-kiem-tra-toan-12-lan-1-nam-2026-2027-truong-thpt-tran-phu-phu-tho.html
+          - heading [level=3] [ref=e110]:
+            - link "Đề kiểm tra Toán 12 lần 1 năm 2026 – 2027 trường THPT Trần Phú – Phú Thọ" [ref=e111] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-kiem-tra-toan-12-lan-1-nam-2026-2027-truong-thpt-tran-phu-phu-tho.html
+          - generic [ref=e113]:
+            - generic [ref=e114]: 
+            - link "17/11/2026" [ref=e115] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11
+          - generic [ref=e116]:
+            - generic:
+              - paragraph:
+                - link "Đề kiểm tra Toán 12 lần 1 năm 2026 – 2027 trường THPT Trần Phú – Phú Thọ":
+                  - /url: https://toanmath.com/2026/11/de-kiem-tra-toan-12-lan-1-nam-2026-2027-truong-thpt-tran-phu-phu-tho.html
+        - article [ref=e118]:
+          - figure [ref=e119]:
+            - link "Đề KTTX Toán 12 năm 2026 – 2027 trường THCS&THPT Nguyễn Khuyến – TP HCM" [ref=e120] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-kttx-toan-12-nam-2026-2027-truong-thcsthpt-nguyen-khuyen-tp-hcm.html
+          - heading [level=3] [ref=e121]:
+            - link "Đề KTTX Toán 12 năm 2026 – 2027 trường THCS&THPT Nguyễn Khuyến – TP HCM" [ref=e122] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-kttx-toan-12-nam-2026-2027-truong-thcsthpt-nguyen-khuyen-tp-hcm.html
+          - generic [ref=e124]:
+            - generic [ref=e125]: 
+            - link "16/11/2026" [ref=e126] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11
+          - generic [ref=e127]:
+            - generic:
+              - paragraph:
+                - link "Đề KTTX Toán 12 năm 2026 – 2027 trường THCS&THPT Nguyễn Khuyến – TP HCM":
+                  - /url: https://toanmath.com/2026/11/de-kttx-toan-12-nam-2026-2027-truong-thcsthpt-nguyen-khuyen-tp-hcm.html
+      - generic [ref=e128]:
+        - article [ref=e130]:
+          - figure [ref=e131]:
+            - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 cụm 04 trường THPT – Phú Thọ" [ref=e132] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-khao-sat-toan-12-lan-1-nam-2026-2027-cum-04-truong-thpt-phu-tho.html
+          - heading [level=3] [ref=e133]:
+            - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 cụm 04 trường THPT – Phú Thọ" [ref=e134] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-khao-sat-toan-12-lan-1-nam-2026-2027-cum-04-truong-thpt-phu-tho.html
+          - generic [ref=e136]:
+            - generic [ref=e137]: 
+            - link "16/11/2026" [ref=e138] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11
+          - generic [ref=e139]:
+            - generic:
+              - paragraph:
+                - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 cụm 04 trường THPT – Phú Thọ":
+                  - /url: https://toanmath.com/2026/11/de-khao-sat-toan-12-lan-1-nam-2026-2027-cum-04-truong-thpt-phu-tho.html
+        - article [ref=e141]:
+          - figure [ref=e142]:
+            - link "Đề thi thử TN THPT 2027 môn Toán lần 1 trường THPT Đô Lương 2 – Nghệ An" [ref=e143] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-thi-thu-tn-thpt-2027-mon-toan-lan-1-truong-thpt-do-luong-2-nghe-an.html
+          - heading [level=3] [ref=e144]:
+            - link "Đề thi thử TN THPT 2027 môn Toán lần 1 trường THPT Đô Lương 2 – Nghệ An" [ref=e145] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-thi-thu-tn-thpt-2027-mon-toan-lan-1-truong-thpt-do-luong-2-nghe-an.html
+          - generic [ref=e147]:
+            - generic [ref=e148]: 
+            - link "14/11/2026" [ref=e149] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11
+          - generic [ref=e150]:
+            - generic:
+              - paragraph:
+                - link "Đề thi thử TN THPT 2027 môn Toán lần 1 trường THPT Đô Lương 2 – Nghệ An":
+                  - /url: https://toanmath.com/2026/11/de-thi-thu-tn-thpt-2027-mon-toan-lan-1-truong-thpt-do-luong-2-nghe-an.html
+      - generic [ref=e151]:
+        - article [ref=e153]:
+          - figure [ref=e154]:
+            - link "Đề kiểm tra Toán 12 lần 1 năm 2026 – 2027 trường THPT Lạng Giang 1 – Bắc Ninh" [ref=e155] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-kiem-tra-toan-12-lan-1-nam-2026-2027-truong-thpt-lang-giang-1-bac-ninh.html
+          - heading [level=3] [ref=e156]:
+            - link "Đề kiểm tra Toán 12 lần 1 năm 2026 – 2027 trường THPT Lạng Giang 1 – Bắc Ninh" [ref=e157] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-kiem-tra-toan-12-lan-1-nam-2026-2027-truong-thpt-lang-giang-1-bac-ninh.html
+          - generic [ref=e159]:
+            - generic [ref=e160]: 
+            - link "09/11/2026" [ref=e161] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11
+          - generic [ref=e162]:
+            - generic:
+              - paragraph:
+                - link "Đề kiểm tra Toán 12 lần 1 năm 2026 – 2027 trường THPT Lạng Giang 1 – Bắc Ninh":
+                  - /url: https://toanmath.com/2026/11/de-kiem-tra-toan-12-lan-1-nam-2026-2027-truong-thpt-lang-giang-1-bac-ninh.html
+        - article [ref=e164]:
+          - figure [ref=e165]:
+            - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 trường THPT Yên Lạc – Phú Thọ" [ref=e166] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-khao-sat-toan-12-lan-1-nam-2026-2027-truong-thpt-yen-lac-phu-tho.html
+          - heading [level=3] [ref=e167]:
+            - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 trường THPT Yên Lạc – Phú Thọ" [ref=e168] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-khao-sat-toan-12-lan-1-nam-2026-2027-truong-thpt-yen-lac-phu-tho.html
+          - generic [ref=e170]:
+            - generic [ref=e171]: 
+            - link "07/11/2026" [ref=e172] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11
+          - generic [ref=e173]:
+            - generic:
+              - paragraph:
+                - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 trường THPT Yên Lạc – Phú Thọ":
+                  - /url: https://toanmath.com/2026/11/de-khao-sat-toan-12-lan-1-nam-2026-2027-truong-thpt-yen-lac-phu-tho.html
+      - generic [ref=e174]:
+        - article [ref=e176]:
+          - figure [ref=e177]:
+            - link "Đề kiểm tra Toán 12 năm 2026 – 2027 trường THCS&THPT Nguyễn Khuyến – TP HCM" [ref=e178] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-kiem-tra-toan-12-nam-2026-2027-truong-thcsthpt-nguyen-khuyen-tp-hcm.html
+          - heading [level=3] [ref=e179]:
+            - link "Đề kiểm tra Toán 12 năm 2026 – 2027 trường THCS&THPT Nguyễn Khuyến – TP HCM" [ref=e180] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11/de-kiem-tra-toan-12-nam-2026-2027-truong-thcsthpt-nguyen-khuyen-tp-hcm.html
+          - generic [ref=e182]:
+            - generic [ref=e183]: 
+            - link "03/11/2026" [ref=e184] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/11
+          - generic [ref=e185]:
+            - generic:
+              - paragraph:
+                - link "Đề kiểm tra Toán 12 năm 2026 – 2027 trường THCS&THPT Nguyễn Khuyến – TP HCM":
+                  - /url: https://toanmath.com/2026/11/de-kiem-tra-toan-12-nam-2026-2027-truong-thcsthpt-nguyen-khuyen-tp-hcm.html
+        - article [ref=e187]:
+          - figure [ref=e188]:
+            - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 trường THPT Nguyễn Đăng Đạo – Bắc Ninh" [ref=e189] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10/de-khao-sat-toan-12-lan-1-nam-2026-2027-truong-thpt-nguyen-dang-dao-bac-ninh.html
+          - heading [level=3] [ref=e190]:
+            - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 trường THPT Nguyễn Đăng Đạo – Bắc Ninh" [ref=e191] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10/de-khao-sat-toan-12-lan-1-nam-2026-2027-truong-thpt-nguyen-dang-dao-bac-ninh.html
+          - generic [ref=e193]:
+            - generic [ref=e194]: 
+            - link "26/10/2026" [ref=e195] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10
+          - generic [ref=e196]:
+            - generic:
+              - paragraph:
+                - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 trường THPT Nguyễn Đăng Đạo – Bắc Ninh":
+                  - /url: https://toanmath.com/2026/10/de-khao-sat-toan-12-lan-1-nam-2026-2027-truong-thpt-nguyen-dang-dao-bac-ninh.html
+      - generic [ref=e197]:
+        - article [ref=e199]:
+          - figure [ref=e200]:
+            - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 liên trường THPT – Bắc Ninh" [ref=e201] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10/de-khao-sat-toan-12-lan-1-nam-2026-2027-lien-truong-thpt-bac-ninh.html
+          - heading [level=3] [ref=e202]:
+            - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 liên trường THPT – Bắc Ninh" [ref=e203] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10/de-khao-sat-toan-12-lan-1-nam-2026-2027-lien-truong-thpt-bac-ninh.html
+          - generic [ref=e205]:
+            - generic [ref=e206]: 
+            - link "24/10/2026" [ref=e207] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10
+          - generic [ref=e208]:
+            - generic:
+              - paragraph:
+                - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 liên trường THPT – Bắc Ninh":
+                  - /url: https://toanmath.com/2026/10/de-khao-sat-toan-12-lan-1-nam-2026-2027-lien-truong-thpt-bac-ninh.html
+        - article [ref=e210]:
+          - figure [ref=e211]:
+            - link "Đề kiểm tra Toán 12 tháng 10 năm 2026 trường Nguyễn Khuyến & Lê Thánh Tông – TP HCM (2)" [ref=e212] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10/de-kiem-tra-toan-12-thang-10-nam-2026-truong-nguyen-khuyen-le-thanh-tong-tp-hcm-2.html
+          - heading [level=3] [ref=e213]:
+            - link "Đề kiểm tra Toán 12 tháng 10 năm 2026 trường Nguyễn Khuyến & Lê Thánh Tông – TP HCM (2)" [ref=e214] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10/de-kiem-tra-toan-12-thang-10-nam-2026-truong-nguyen-khuyen-le-thanh-tong-tp-hcm-2.html
+          - generic [ref=e216]:
+            - generic [ref=e217]: 
+            - link "16/10/2026" [ref=e218] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10
+          - generic [ref=e219]:
+            - generic:
+              - paragraph:
+                - link "Đề kiểm tra Toán 12 tháng 10 năm 2026 trường Nguyễn Khuyến & Lê Thánh Tông – TP HCM (2)":
+                  - /url: https://toanmath.com/2026/10/de-kiem-tra-toan-12-thang-10-nam-2026-truong-nguyen-khuyen-le-thanh-tong-tp-hcm-2.html
+      - generic [ref=e220]:
+        - article [ref=e222]:
+          - figure [ref=e223]:
+            - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 trường THPT Nguyễn Bỉnh Khiêm – Gia Lai" [ref=e224] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10/de-khao-sat-toan-12-lan-1-nam-2026-2027-truong-thpt-nguyen-binh-khiem-gia-lai.html
+          - heading [level=3] [ref=e225]:
+            - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 trường THPT Nguyễn Bỉnh Khiêm – Gia Lai" [ref=e226] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10/de-khao-sat-toan-12-lan-1-nam-2026-2027-truong-thpt-nguyen-binh-khiem-gia-lai.html
+          - generic [ref=e228]:
+            - generic [ref=e229]: 
+            - link "11/10/2026" [ref=e230] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10
+          - generic [ref=e231]:
+            - generic:
+              - paragraph:
+                - link "Đề khảo sát Toán 12 lần 1 năm 2026 – 2027 trường THPT Nguyễn Bỉnh Khiêm – Gia Lai":
+                  - /url: https://toanmath.com/2026/10/de-khao-sat-toan-12-lan-1-nam-2026-2027-truong-thpt-nguyen-binh-khiem-gia-lai.html
+        - article [ref=e233]:
+          - figure [ref=e234]:
+            - link "Đề kiểm tra Toán 12 tháng 10 năm 2026 trường Nguyễn Khuyến & Lê Thánh Tông – TP HCM (1)" [ref=e235] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10/de-kiem-tra-toan-12-thang-10-nam-2026-truong-nguyen-khuyen-le-thanh-tong-tp-hcm.html
+          - heading [level=3] [ref=e236]:
+            - link "Đề kiểm tra Toán 12 tháng 10 năm 2026 trường Nguyễn Khuyến & Lê Thánh Tông – TP HCM (1)" [ref=e237] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10/de-kiem-tra-toan-12-thang-10-nam-2026-truong-nguyen-khuyen-le-thanh-tong-tp-hcm.html
+          - generic [ref=e239]:
+            - generic [ref=e240]: 
+            - link "07/10/2026" [ref=e241] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/10
+          - generic [ref=e242]:
+            - generic:
+              - paragraph:
+                - link "Đề kiểm tra Toán 12 tháng 10 năm 2026 trường Nguyễn Khuyến & Lê Thánh Tông – TP HCM (1)":
+                  - /url: https://toanmath.com/2026/10/de-kiem-tra-toan-12-thang-10-nam-2026-truong-nguyen-khuyen-le-thanh-tong-tp-hcm.html
+      - generic [ref=e243]:
+        - article [ref=e245]:
+          - figure [ref=e246]:
+            - link "Đề kiểm tra Toán 12 tháng 9 năm 2026 trường Nguyễn Khuyến & Lê Thánh Tông – TP HCM (2)" [ref=e247] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/09/de-kiem-tra-toan-12-thang-9-nam-2026-truong-nguyen-khuyen-le-thanh-tong-tp-hcm-2.html
+          - heading [level=3] [ref=e248]:
+            - link "Đề kiểm tra Toán 12 tháng 9 năm 2026 trường Nguyễn Khuyến & Lê Thánh Tông – TP HCM (2)" [ref=e249] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/09/de-kiem-tra-toan-12-thang-9-nam-2026-truong-nguyen-khuyen-le-thanh-tong-tp-hcm-2.html
+          - generic [ref=e251]:
+            - generic [ref=e252]: 
+            - link "21/09/2026" [ref=e253] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/09
+          - generic [ref=e254]:
+            - generic:
+              - paragraph:
+                - link "Đề kiểm tra Toán 12 tháng 9 năm 2026 trường Nguyễn Khuyến & Lê Thánh Tông – TP HCM (2)":
+                  - /url: https://toanmath.com/2026/09/de-kiem-tra-toan-12-thang-9-nam-2026-truong-nguyen-khuyen-le-thanh-tong-tp-hcm-2.html
+        - article [ref=e256]:
+          - figure [ref=e257]:
+            - link "Đề kiểm tra Toán 12 tháng 9 năm 2026 trường Nguyễn Khuyến & Lê Thánh Tông – TP HCM (1)" [ref=e258] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/09/de-kiem-tra-toan-12-thang-9-nam-2026-truong-nguyen-khuyen-le-thanh-tong-tp-hcm.html
+          - heading [level=3] [ref=e259]:
+            - link "Đề kiểm tra Toán 12 tháng 9 năm 2026 trường Nguyễn Khuyến & Lê Thánh Tông – TP HCM (1)" [ref=e260] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/09/de-kiem-tra-toan-12-thang-9-nam-2026-truong-nguyen-khuyen-le-thanh-tong-tp-hcm.html
+          - generic [ref=e262]:
+            - generic [ref=e263]: 
+            - link "16/09/2026" [ref=e264] [cursor=pointer]:
+              - /url: https://toanmath.com/2026/09
+          - generic [ref=e265]:
+            - generic:
+              - paragraph:
+                - link "Đề kiểm tra Toán 12 tháng 9 năm 2026 trường Nguyễn Khuyến & Lê Thánh Tông – TP HCM (1)":
+                  - /url: https://toanmath.com/2026/09/de-kiem-tra-toan-12-thang-9-nam-2026-truong-nguyen-khuyen-le-thanh-tong-tp-hcm.html
+      - insertion [ref=e267]
+      - navigation "Phân trang bài viết" [ref=e270]:
+        - heading "Phân trang bài viết" [level=2] [ref=e271]
+        - generic [ref=e272]:
+          - generic [ref=e273]: "1"
+          - link "2" [ref=e274] [cursor=pointer]:
+            - /url: https://toanmath.com/de-thi-thu-thpt-mon-toan/page/2
+          - generic [ref=e275]: …
+          - link "143" [ref=e276] [cursor=pointer]:
+            - /url: https://toanmath.com/de-thi-thu-thpt-mon-toan/page/143
+          - link "»" [ref=e277] [cursor=pointer]:
+            - /url: https://toanmath.com/de-thi-thu-thpt-mon-toan/page/2
+    - complementary [ref=e278]:
+      - generic [ref=e279]:
+        - heading "TÌM KIẾM THEO TỪ KHÓA" [level=4] [ref=e280]
+        - search [ref=e281]:
+          - generic [ref=e282]:
+            - generic [ref=e283]: "Tìm kiếm cho:"
+            - searchbox "Tìm kiếm cho:" [ref=e284] [cursor=pointer]
+      - generic [ref=e285]:
+        - heading [level=4] [ref=e286]:
+          - link "TÀI LIỆU MỚI NHẤT" [ref=e288] [cursor=pointer]:
+            - /url: https://toanmath.com/toanmath-com
+        - list [ref=e289]:
+          - listitem [ref=e290]:
+            - figure [ref=e291]:
+              - link "Đề thi thử tốt nghiệp THPT 2027 môn Toán trường Lê Thánh Tông – TP HCM" [ref=e292] [cursor=pointer]:
+                - /url: https://toanmath.com/2026/11/de-thi-thu-tot-nghiep-thpt-2027-mon-toan-truong-le-thanh-tong-tp-hcm.html
+            - generic [ref=e293]:
+              - link "Đề thi thử tốt nghiệp THPT 2027 môn Toán trường Lê Thánh Tông – TP HCM" [ref=e295] [cursor=pointer]:
+                - /url: https://toanmath.com/2026/11/de-thi-thu-tot-nghiep-thpt-2027-mon-toan-truong-le-thanh-tong-tp-hcm.html
+              - generic [ref=e297]:
+                - generic [ref=e298]: 
+                - link "30/11/2026" [ref=e299] [cursor=pointer]:
+                  - /url: https://toanmath.com/2026/11
+          - listitem [ref=e300]:
+            - figure [ref=e301]:
+              - link "10 đề kiểm tra cuối học kì 1 môn Toán 10 có đáp án và lời giải chi tiết" [ref=e302] [cursor=pointer]:
+                - /url: https://toanmath.com/2026/11/10-de-kiem-tra-cuoi-hoc-ki-1-mon-toan-10-co-dap-an-va-loi-giai-chi-tiet.html
+            - generic [ref=e303]:
+              - link "10 đề kiểm tra cuối học kì 1 môn Toán 10 có đáp án và lời giải chi tiết" [ref=e305] [cursor=pointer]:
+                - /url: https://toanmath.com/2026/11/10-de-kiem-tra-cuoi-hoc-ki-1-mon-toan-10-co-dap-an-va-loi-giai-chi-tiet.html
+              - generic [ref=e307]:
+                - generic [ref=e308]: 
+                - link "30/11/2026" [ref=e309] [cursor=pointer]:
+                  - /url: https://toanmath.com/2026/11
+          - listitem [ref=e310]:
+            - figure [ref=e311]:
+              - link "Đề cương học kì 1 Toán 11 năm 2026 – 2027 trường THPT Phan Đình Phùng – Hà Nội" [ref=e312] [cursor=pointer]:
+                - /url: https://toanmath.com/2026/11/de-cuong-hoc-ki-1-toan-11-nam-2026-2027-truong-thpt-phan-dinh-phung-ha-noi.html
+            - generic [ref=e313]:
+              - link "Đề cương học kì 1 Toán 11 năm 2026 – 2027 trường THPT Phan Đình Phùng – Hà Nội" [ref=e315] [cursor=pointer]:
+                - /url: https://toanmath.com/2026/11/de-cuong-hoc-ki-1-toan-11-nam-2026-2027-truong-thpt-phan-dinh-phung-ha-noi.html
+              - generic [ref=e317]:
+                - generic [ref=e318]: 
+                - link "30/11/2026" [ref=e319] [cursor=pointer]:
+                  - /url: https://toanmath.com/2026/11
+          - listitem [ref=e320]:
+            - figure [ref=e321]:
+              - link "Đề KSCL định kỳ Toán 12 năm 2026 – 2027 trường THCS&THPT Nguyễn Khuyến – TP HCM" [ref=e322] [cursor=pointer]:
+                - /url: https://toanmath.com/2026/11/de-kscl-dinh-ky-toan-12-nam-2026-2027-truong-thcsthpt-nguyen-khuyen-tp-hcm.html
+            - generic [ref=e323]:
+              - link "Đề KSCL định kỳ Toán 12 năm 2026 – 2027 trường THCS&THPT Nguyễn Khuyến – TP HCM" [ref=e325] [cursor=pointer]:
+                - /url: https://toanmath.com/2026/11/de-kscl-dinh-ky-toan-12-nam-2026-2027-truong-thcsthpt-nguyen-khuyen-tp-hcm.html
+              - generic [ref=e327]:
+                - generic [ref=e328]: 
+                - link "30/11/2026" [ref=e329] [cursor=pointer]:
+                  - /url: https://toanmath.com/2026/11
+          - listitem [ref=e330]:
+            - figure [ref=e331]:
+              - link "Đề KSCL ôn thi tốt nghiệp THPT 2027 môn Toán lần 1 cụm trường THPT – Phú Thọ" [ref=e332] [cursor=pointer]:
+                - /url: https://toanmath.com/2026/11/de-kscl-on-thi-tot-nghiep-thpt-2027-mon-toan-lan-1-cum-truong-thpt-phu-tho.html
+            - generic [ref=e333]:
+              - link "Đề KSCL ôn thi tốt nghiệp THPT 2027 môn Toán lần 1 cụm trường THPT – Phú Thọ" [ref=e335] [cursor=pointer]:
+                - /url: https://toanmath.com/2026/11/de-kscl-on-thi-tot-nghiep-thpt-2027-mon-toan-lan-1-cum-truong-thpt-phu-tho.html
+              - generic [ref=e337]:
+                - generic [ref=e338]: 
+                - link "29/11/2026" [ref=e339] [cursor=pointer]:
+                  - /url: https://toanmath.com/2026/11
+          - listitem [ref=e340]:
+            - figure [ref=e341]:
+              - link "Đề KSCL bồi dưỡng HSG Toán 12 năm 2026 – 2027 cụm trường THPT – Bắc Ninh" [ref=e342] [cursor=pointer]:
+                - /url: https://toanmath.com/2026/11/de-kscl-boi-duong-hsg-toan-12-nam-2026-2027-cum-truong-thpt-bac-ninh.html
+            - generic [ref=e343]:
+              - link "Đề KSCL bồi dưỡng HSG Toán 12 năm 2026 – 2027 cụm trường THPT – Bắc Ninh" [ref=e345] [cursor=pointer]:
+                - /url: https://toanmath.com/2026/11/de-kscl-boi-duong-hsg-toan-12-nam-2026-2027-cum-truong-thpt-bac-ninh.html
+              - generic [ref=e347]:
+                - generic [ref=e348]: 
+                - link "29/11/2026" [ref=e349] [cursor=pointer]:
+                  - /url: https://toanmath.com/2026/11
+      - generic [ref=e350]:
+        - heading "THEO DÕI TRÊN FACEBOOK" [level=4] [ref=e351]
+        - iframe [ref=e353]:
+          - generic [ref=f1e3]:
+            - link:
+              - /url: https://www.facebook.com/toanmath?ref=embed_page
+            - generic [ref=f1e6]:
+              - link [aria-hidden] [ref=f1e7] [cursor=pointer]:
+                - /url: https://www.facebook.com/598004577020628?ref=embed_page
+              - generic [ref=f1e16]:
+                - generic [ref=f1e24]:
+                  - generic [ref=f1e25]: TOÁN MATH
+                  - generic [ref=f1e27]: 179K followers
+                - generic [ref=f1e28]: Tài liệu và đề thi môn Toán THPT
+                - generic [ref=f1e31]: Education website
+                - link "Follow" [ref=f1e37] [cursor=pointer]:
+                  - /url: https://www.facebook.com/598004577020628?ref=embed_page
+  - paragraph [ref=e356]:
+    - text: Copyright © 2026 |
+    - link "TOANMATH.com" [ref=e357] [cursor=pointer]:
+      - /url: https://toanmath.com/
+  - text: 
