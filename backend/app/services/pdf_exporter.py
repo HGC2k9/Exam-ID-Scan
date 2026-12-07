@@ -90,19 +90,22 @@ def _latex_to_html(text: str) -> str:
     if not text:
         return ""
 
-    # Tách \begin{array}...\end{array} trước khi escape
+    # Tách \begin{array}...\end{array} hoặc \begin{tabular}...\end{tabular} trước khi escape
     arrays: list[str] = []
 
     def _stash_array(m: re.Match[str]) -> str:
         arrays.append(_convert_array_to_table(m))
         return f"@@ARR{len(arrays) - 1}@@"
 
-    s = re.sub(r"\\begin\{array\}\{[^}]*\}([\s\S]*?)\\end\{array\}", _stash_array, text)
+    s = re.sub(r"\\begin\{center\}|\\end\{center\}", "", text)
+    s = re.sub(r"\\begin\{(?:array|tabular)\}\{[^}]*\}([\s\S]*?)\\end\{(?:array|tabular)\}", _stash_array, s)
     s = html.escape(s)
 
-    # Gỡ delimiter $...$ và $$...$$
+    # Gỡ delimiter $...$, $$...$$, \(...\), \[...\]
     s = re.sub(r"\$\$([\s\S]*?)\$\$", r"<i>\1</i>", s)
     s = re.sub(r"\$([^$]+?)\$", r"<i>\1</i>", s)
+    s = re.sub(r"\\\[([\s\S]*?)\\\]", r"<i>\1</i>", s)
+    s = re.sub(r"\\\(([\s\S]*?)\\\)", r"<i>\1</i>", s)
 
     # Thay các lệnh LaTeX phổ biến
     for cmd, sym in _LATEX_SYMBOLS.items():

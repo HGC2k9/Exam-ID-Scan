@@ -87,7 +87,7 @@ YÊU CẦU CHUYÊN MÔN & SÁNG TẠO:
 3. Dữ liệu tham khảo (RAG): {examples_json}
 4. Tuyệt đối không lặp lại mô-típ lối mòn. Khai thác bài toán thực tế (tối ưu hóa kinh tế/kỹ thuật, chuyển động qua đồ thị, quy hoạch tuyến tính, xác suất thực tiễn, tọa độ hóa vật thể Oxyz...).
 5. Phần III có ít nhất 1 bài toán xác suất gắn với mô hình hình học/tổ hợp/kỹ thuật bắt buộc có hình vẽ minh họa.
-6. Sử dụng 100% ngôn ngữ toán học chuẩn xác: mọi công thức, biểu thức, ký hiệu, bảng biến thiên và bảng số liệu ghép nhóm (dùng `\\begin{{array}}...\\end{{array}}`) bọc trong `$...$` hoặc `$$...$$`.
+6. Sử dụng 100% ngôn ngữ toán học chuẩn xác: mọi công thức, biểu thức, ký hiệu, bảng biến thiên và bảng số liệu ghép nhóm bọc trong `$...$` hoặc `$$...$$` (dùng `\\begin{{array}}{{...}}...\\end{{array}}`, TUYỆT ĐỐI KHÔNG dùng `\\begin{{center}}` hay `\\begin{{tabular}}`).
 
 Trả về JSON array với đúng {mcq_count + true_false_count + short_answer_count} phần tử, thứ tự mcq -> true_false -> short_answer.
 Mỗi phần tử gồm:
@@ -279,3 +279,29 @@ def get_exam_for_export(exam_id: str) -> dict[str, Any] | None:
         "created_at": exam_row.get("created_at"),
         "questions": questions,
     }
+
+
+def delete_exam(exam_id: str) -> bool:
+    """Xóa đề thi (cả đề upload và đề AI sinh) khỏi cache và Supabase."""
+    existed = _GENERATED_EXAMS_CACHE.pop(exam_id, None) is not None
+    sb = get_supabase_client()
+    if sb is None:
+        return existed
+
+    try:
+        eq_res = sb.table("exam_questions").select("question_id").eq("exam_id", exam_id).execute()
+        q_ids = [r["question_id"] for r in (eq_res.data or []) if r.get("question_id")]
+
+        del_res = sb.table("exams").delete().eq("id", exam_id).execute()
+        if del_res.data:
+            existed = True
+
+        if q_ids:
+            try:
+                sb.table("questions").delete().in_("id", q_ids).execute()
+            except Exception:
+                pass  # shortcut: giữ lại câu hỏi nếu đang được tham chiếu ở đề khác
+    except Exception:
+        return existed
+
+    return existed

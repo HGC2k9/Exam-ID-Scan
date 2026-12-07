@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, FolderOpen, Download, ExternalLink, Calendar, FileText, Sparkles } from "lucide-react";
+import { ArrowLeft, FolderOpen, Download, ExternalLink, Calendar, FileText, Sparkles, Trash2 } from "lucide-react";
+import { ConfirmDeleteModal } from "@/components/ConfirmDeleteModal";
 
 interface ExamSummary {
   id: string;
@@ -34,6 +35,26 @@ export default function ExamsListPage() {
   const [sourceFilter, setSourceFilter] = useState<"all" | "upload" | "generated">("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<ExamSummary | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleConfirmDelete = async () => {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/exams/${encodeURIComponent(pendingDelete.id)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Không thể xóa đề thi.");
+      setExams((prev) => prev.filter((item) => item.id !== pendingDelete.id));
+      setPendingDelete(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Lỗi khi xóa đề.");
+      setPendingDelete(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -181,12 +202,28 @@ export default function ExamsListPage() {
                     <Download className="h-4 w-4" />
                     PDF
                   </a>
+                  <button
+                    type="button"
+                    onClick={() => setPendingDelete(exam)}
+                    aria-label={`Xóa đề ${exam.title}`}
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-3 text-rose-600 hover:bg-rose-100"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
             ))}
           </div>
         )}
       </div>
+
+      <ConfirmDeleteModal
+        open={Boolean(pendingDelete)}
+        title={pendingDelete?.title || ""}
+        deleting={deleting}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </main>
   );
 }

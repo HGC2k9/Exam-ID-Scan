@@ -1,6 +1,7 @@
 from fastapi import APIRouter, File, Form, HTTPException, Query, Response, UploadFile
 from app.models.schemas import GenerateExamRequest
 from app.services.exam_generator import (
+    delete_exam,
     generate_thptqg_exam,
     get_exam_for_export,
     list_saved_exams,
@@ -72,6 +73,14 @@ async def get_exam_detail(exam_id: str):
     if not exam_data:
         raise HTTPException(status_code=404, detail="Không tìm thấy đề thi.")
     return exam_data
+
+
+@router.delete("/{exam_id}")
+async def remove_exam(exam_id: str):
+    """Xóa đề thi (upload hoặc AI tạo) và các câu hỏi thuộc đề đó."""
+    if not delete_exam(exam_id):
+        raise HTTPException(status_code=404, detail="Không tìm thấy đề thi để xóa.")
+    return {"status": "deleted", "exam_id": exam_id}
 
 
 @router.get("/{exam_id}/pdf")

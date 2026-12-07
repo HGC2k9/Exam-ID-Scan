@@ -1,10 +1,11 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Download, ExternalLink, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Download, ExternalLink, CheckCircle2, Trash2 } from "lucide-react";
 import { MathText } from "@/components/MathText";
+import { ConfirmDeleteModal } from "@/components/ConfirmDeleteModal";
 
 interface ExamQuestionItem {
   short_id: string;
@@ -29,11 +30,31 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 function ExamDetailContent() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const examId = decodeURIComponent(params.id || "");
 
   const [exam, setExam] = useState<ExamDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleConfirmDelete = async () => {
+    if (!exam) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/exams/${encodeURIComponent(exam.exam_id)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Không thể xóa đề thi.");
+      router.push("/exams");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Lỗi khi xóa đề.");
+      setConfirmOpen(false);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   useEffect(() => {
     if (!examId) return;
@@ -63,15 +84,25 @@ function ExamDetailContent() {
             Kho đề
           </Link>
           {exam && (
-            <a
-              href={`${API_BASE}/api/exams/${encodeURIComponent(exam.exam_id)}/pdf`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-semibold text-white hover:bg-indigo-700"
-            >
-              <Download className="h-4 w-4" />
-              Tải PDF kèm QR
-            </a>
+            <div className="flex items-center gap-2">
+              <a
+                href={`${API_BASE}/api/exams/${encodeURIComponent(exam.exam_id)}/pdf`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-indigo-600 px-3 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                <Download className="h-4 w-4" />
+                Tải PDF
+              </a>
+              <button
+                type="button"
+                onClick={() => setConfirmOpen(true)}
+                aria-label="Xóa đề thi"
+                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-2.5 text-rose-600 hover:bg-rose-100"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
           )}
         </div>
       </header>
@@ -137,6 +168,14 @@ function ExamDetailContent() {
           </div>
         )}
       </div>
+
+      <ConfirmDeleteModal
+        open={confirmOpen}
+        title={exam?.title || ""}
+        deleting={deleting}
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={handleConfirmDelete}
+      />
     </main>
   );
 }
