@@ -4,7 +4,9 @@ import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, XCircle, Eye, Maximize2, X } from "lucide-react";
+import QRCode from "qrcode";
 import { MathText } from "@/components/MathText";
+import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 interface QuestionData {
   short_id: string;
@@ -40,19 +42,74 @@ function QuestionCheckContent() {
 
   useEffect(() => {
     if (!shortId) return;
+    let cancelled = false;
     setLoading(true);
     setResult(null);
-    fetch(`${API_BASE}/api/questions/${encodeURIComponent(shortId)}`)
-      .then(async (res) => {
+
+    const loadQuestion = async () => {
+      try {
+        const sb = getSupabaseBrowserClient();
+        if (sb) {
+          const { data, error: sbError } = await sb
+            .from("questions")
+            .select(
+              "short_id, question_type, content_latex, options, image_urls, topic, difficulty"
+            )
+            .eq("short_id", shortId)
+            .eq("is_public", true)
+            .single();
+
+          if (!sbError && data) {
+            const pageUrl =
+              typeof window !== "undefined"
+                ? window.location.href
+                : `/q/${encodeURIComponent(shortId)}`;
+            const qrDataUrl = await QRCode.toDataURL(pageUrl, {
+              width: 240,
+              margin: 3,
+            });
+            if (!cancelled) {
+              setQuestion({
+                ...(data as QuestionData),
+                options: (data.options as Record<string, string>) || {},
+                image_urls: (data.image_urls as string[]) || [],
+                qr_base64: qrDataUrl,
+              });
+              setError(null);
+            }
+            return;
+          }
+        }
+
+        // Fallback về Backend API (ví dụ mã M27-DEMO, lỗi RLS hoặc chưa cấu hình env)
+        const res = await fetch(
+          `${API_BASE}/api/questions/${encodeURIComponent(shortId)}`
+        );
         if (!res.ok) throw new Error(`Không tìm thấy mã ID "${shortId}"`);
-        return res.json();
-      })
-      .then((data) => {
-        setQuestion(data);
-        setError(null);
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+        const apiData = await res.json();
+        if (!cancelled) {
+          setQuestion(apiData);
+          setError(null);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : `Không tìm thấy mã ID "${shortId}"`
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadQuestion();
+    return () => {
+      cancelled = true;
+    };
   }, [shortId]);
 
   const canSubmit =

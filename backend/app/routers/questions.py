@@ -1,5 +1,5 @@
 import sys
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from app.core.supabase_client import get_supabase_client
 from app.models.schemas import (
     CheckAnswerRequest,
@@ -54,17 +54,28 @@ def _normalize_num_str(val: str) -> str:
     return val.strip().replace(",", ".").replace(" ", "")
 
 
+def _apply_cache_headers(response: Response, q: dict) -> None:
+    if q.get("is_public", True):
+        response.headers["Cache-Control"] = (
+            "public, max-age=300, s-maxage=600, stale-while-revalidate=60"
+        )
+    else:
+        response.headers["Cache-Control"] = "private, no-store"
+
+
 @router.get("/{short_id}", response_model=QuestionOut)
-def get_question(short_id: str) -> QuestionOut:
+def get_question(short_id: str, response: Response) -> QuestionOut:
     """Lấy đề bài (chưa kèm đáp án/lời giải) theo mã ID để học sinh làm thử."""
     q = _get_question_or_404(short_id)
+    _apply_cache_headers(response, q)
     return QuestionOut(**q, qr_base64=generate_qr_base64(q["short_id"]))
 
 
 @router.get("/{short_id}/solution", response_model=QuestionSolutionOut)
-def get_question_solution(short_id: str) -> QuestionSolutionOut:
+def get_question_solution(short_id: str, response: Response) -> QuestionSolutionOut:
     """Xem đáp án và lời giải chi tiết theo mã ID."""
     q = _get_question_or_404(short_id)
+    _apply_cache_headers(response, q)
     return QuestionSolutionOut(**q, qr_base64=generate_qr_base64(q["short_id"]))
 
 
