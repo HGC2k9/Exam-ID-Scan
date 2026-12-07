@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, LogIn, UserPlus, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { LogIn, UserPlus, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { AppHeader } from "@/components/AppHeader";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 export default function LoginPage() {
@@ -58,21 +58,10 @@ export default function LoginPage() {
 
   return (
     <main className="min-h-dvh bg-slate-50 text-slate-900 pt-safe pb-safe">
-      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-md">
-        <div className="mx-auto flex max-w-md items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-slate-950"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Trang chủ
-          </Link>
-          <span className="text-sm font-semibold text-slate-900">Tài khoản</span>
-        </div>
-      </header>
+      <AppHeader />
 
       <div className="mx-auto max-w-md px-4 py-8">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
           <div className="flex gap-2 rounded-xl bg-slate-100 p-1">
             <button
               type="button"
@@ -80,8 +69,8 @@ export default function LoginPage() {
                 setMode("login");
                 setError(null);
               }}
-              className={`min-h-[40px] flex-1 rounded-lg text-xs font-semibold transition sm:text-sm ${
-                mode === "login" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+              className={`min-h-[40px] flex-1 rounded-lg text-xs font-bold transition sm:text-sm ${
+                mode === "login" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-600"
               }`}
             >
               Đăng nhập
@@ -92,8 +81,8 @@ export default function LoginPage() {
                 setMode("signup");
                 setError(null);
               }}
-              className={`min-h-[40px] flex-1 rounded-lg text-xs font-semibold transition sm:text-sm ${
-                mode === "signup" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+              className={`min-h-[40px] flex-1 rounded-lg text-xs font-bold transition sm:text-sm ${
+                mode === "signup" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-600"
               }`}
             >
               Tạo tài khoản
@@ -101,12 +90,15 @@ export default function LoginPage() {
           </div>
 
           <p className="mt-4 text-xs leading-relaxed text-slate-600">
-            Đăng nhập để quản lý kho đề upload &amp; đề AI của riêng bạn. Việc tra cứu câu hỏi bằng mã ID vẫn mở tự do cho mọi người.
+            Đăng nhập để lưu trữ và quản lý kho đề upload &amp; đề AI của riêng bạn. Việc tra cứu câu hỏi bằng mã ID vẫn mở tự do cho mọi người.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
             <div>
-              <label htmlFor="auth-email" className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+              <label
+                htmlFor="auth-email"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+              >
                 Email
               </label>
               <input
@@ -116,12 +108,15 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3.5 text-base outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+                className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3.5 text-base outline-none focus:border-blue-600 focus:ring-3 focus:ring-blue-100"
               />
             </div>
 
             <div>
-              <label htmlFor="auth-password" className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+              <label
+                htmlFor="auth-password"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+              >
                 Mật khẩu (tối thiểu 6 ký tự)
               </label>
               <input
@@ -132,7 +127,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3.5 text-base outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+                className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3.5 text-base outline-none focus:border-blue-600 focus:ring-3 focus:ring-blue-100"
               />
             </div>
 
@@ -153,7 +148,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
             >
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

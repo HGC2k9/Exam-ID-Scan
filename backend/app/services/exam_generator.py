@@ -114,6 +114,42 @@ Mỗi phần tử gồm:
     )
     items = parse_gemini_json_list(response.text)
 
+    section_map = {"mcq": 1, "true_false": 2, "short_answer": 3}
+    prepared_rows: list[dict[str, Any]] = []
+
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        q_type = item.get("question_type", "mcq")
+        if q_type not in section_map:
+            continue
+        content_latex = str(item.get("content_latex", "")).strip()
+        if not content_latex:
+            continue
+        short_id = generate_short_id()
+        is_verified = verify_question_math(item)
+        prepared_rows.append(
+            {
+                "short_id": short_id,
+                "question_type": q_type,
+                "content_latex": content_latex,
+                "options": item.get("options") or {},
+                "answer": item.get("answer") or {},
+                "solution_latex": str(item.get("solution_latex", "")).strip(),
+                "image_urls": _svg_to_data_uri(item.get("svg_diagram")),
+                "grade": 12,
+                "topic": item.get("topic") or "Toán 12",
+                "difficulty": item.get("difficulty") or "thong_hieu",
+                "is_ai_generated": True,
+                "is_math_verified": is_verified,
+                "is_public": True,
+                "created_by": created_by,
+            }
+        )
+
+    if not prepared_rows:
+        raise ValueError("AI chưa sinh được câu hỏi hợp lệ. Vui lòng thử lại.")
+
     sb = get_supabase_client()
     exam_id = str(uuid.uuid4())
     if sb is not None:
@@ -130,49 +166,36 @@ Mỗi phần tử gồm:
         if exam_res.data:
             exam_id = exam_res.data[0]["id"]
 
-    section_map = {"mcq": 1, "true_false": 2, "short_answer": 3}
-    section_counters = {1: 0, 2: 0, 3: 0}
-    saved_questions: list[dict[str, Any]] = []
-
-    for item in items:
-        q_type = item.get("question_type", "mcq")
-        if q_type not in section_map:
-            continue
-        short_id = generate_short_id()
-        is_verified = verify_question_math(item)
-
-        row = {
-            "short_id": short_id,
-            "question_type": q_type,
-            "content_latex": str(item.get("content_latex", "")).strip(),
-            "options": item.get("options") or {},
-            "answer": item.get("answer") or {},
-            "solution_latex": str(item.get("solution_latex", "")).strip(),
-            "image_urls": _svg_to_data_uri(item.get("svg_diagram")),
-            "grade": 12,
-            "topic": item.get("topic") or "Toán 12",
-            "difficulty": item.get("difficulty") or "thong_hieu",
-            "is_ai_generated": True,
-            "is_math_verified": is_verified,
-            "is_public": True,
-            "created_by": created_by,
-        }
-
-        if sb is not None:
-            q_res = sb.table("questions").insert(row).execute()
-            if q_res.data:
-                sec = section_map[q_type]
+        q_res = sb.table("questions").insert(prepared_rows).execute()
+        if q_res.data:
+            id_by_sid = {
+                r["short_id"]: r["id"]
+                for r in q_res.data
+                if r.get("short_id") and r.get("id")
+            }
+            section_counters = {1: 0, 2: 0, 3: 0}
+            eq_payload = []
+            for row in prepared_rows:
+                qid = id_by_sid.get(row["short_id"])
+                if not qid:
+                    continue
+                sec = section_map[row["question_type"]]
                 section_counters[sec] += 1
-                sb.table("exam_questions").insert(
+                eq_payload.append(
                     {
                         "exam_id": exam_id,
-                        "question_id": q_res.data[0]["id"],
+                        "question_id": qid,
                         "section": sec,
                         "order_index": section_counters[sec],
                     }
-                ).execute()
+                )
+            if eq_payload:
+                sb.table("exam_questions").insert(eq_payload).execute()
 
-        saved_questions.append({**row, "qr_base64": generate_qr_base64(short_id)})
+    saved_questions = [
+        {**row, "qr_base64": generate_qr_base64(row["short_id"])}
+        for row in prepared_rows
+    ]
 
     exam_bundle = {
         "exam_id": exam_id,
@@ -205,6 +228,8 @@ def list_saved_exams(
             for row in res.data or []:
                 eq_count = row.get("exam_questions") or []
                 count = eq_count[0].get("count", 0) if eq_count else 0
+                if count <= 0:
+                    continue
                 rows.append(
                     {
                         "id": row["id"],

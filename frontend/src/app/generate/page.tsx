@@ -3,16 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   Sparkles,
   Download,
   Loader2,
   CheckCircle2,
   ExternalLink,
   AlertCircle,
+  Play,
 } from "lucide-react";
-import { MathText } from "@/components/MathText";
-import { SafeImage } from "@/components/SafeImage";
+import { AppHeader } from "@/components/AppHeader";
+import { QuestionStem } from "@/components/QuestionStem";
 import { getAuthHeaders } from "@/lib/supabase";
 
 interface GeneratedQuestion {
@@ -22,6 +22,7 @@ interface GeneratedQuestion {
   image_urls?: string[];
   topic?: string;
   is_math_verified: boolean;
+  is_ai_generated?: boolean;
 }
 
 interface GeneratedExam {
@@ -34,8 +35,17 @@ interface GeneratedExam {
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
+const QUICK_TOPICS = [
+  "Khảo sát hàm số",
+  "Nguyên hàm - Tích phân",
+  "Hình không gian Oxyz",
+  "Xác suất có điều kiện & Bayes",
+  "Thống kê ghép nhóm",
+  "Mũ & Logarit",
+];
+
 export default function GenerateExamPage() {
-  const [title, setTitle] = useState("Đề thi thử THPTQG 2027 - Toán (Chuẩn GDPT 2018)");
+  const [title, setTitle] = useState("Đề thi thử Tốt nghiệp THPT 2027 - Môn Toán");
   const [examCode, setExamCode] = useState("001");
   const [mode, setMode] = useState<"hybrid" | "variation" | "ai_new">("hybrid");
   const [topicsText, setTopicsText] = useState("");
@@ -45,6 +55,17 @@ export default function GenerateExamPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [exam, setExam] = useState<GeneratedExam | null>(null);
+
+  const toggleQuickTopic = (topic: string) => {
+    const current = topicsText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const next = current.includes(topic)
+      ? current.filter((t) => t !== topic)
+      : [...current, topic];
+    setTopicsText(next.join(", "));
+  };
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,27 +107,28 @@ export default function GenerateExamPage() {
 
   return (
     <main className="min-h-dvh bg-slate-50 text-slate-900 pt-safe pb-safe">
-      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-md">
-        <div className="mx-auto flex max-w-2xl items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-slate-950"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Trang chủ
-          </Link>
-          <span className="text-sm font-semibold text-slate-900">Sinh đề 12 + 4 + 6</span>
-        </div>
-      </header>
+      <AppHeader />
 
-      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
+      <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+        <div className="mb-4">
+          <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+            Biên soạn đề chuẩn Bộ GD&amp;ĐT (12 + 4 + 6)
+          </h1>
+          <p className="mt-1 text-xs text-slate-600 sm:text-sm">
+            Sinh đề mới hoặc biến thể RAG theo đúng quy chuẩn hành chính, kiểm chứng toán học SymPy và xuất PDF kèm ID &amp; QR.
+          </p>
+        </div>
+
         <form
           onSubmit={handleGenerate}
-          className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+          className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6"
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="sm:col-span-2">
-              <label htmlFor="gen-title" className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+            <div className="sm:col-span-3">
+              <label
+                htmlFor="gen-title"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+              >
                 Tiêu đề đề thi
               </label>
               <input
@@ -114,11 +136,14 @@ export default function GenerateExamPage() {
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 px-3.5 text-base outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 px-3.5 text-base outline-none focus:border-blue-600 focus:ring-3 focus:ring-blue-100"
               />
             </div>
             <div>
-              <label htmlFor="gen-code" className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+              <label
+                htmlFor="gen-code"
+                className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+              >
                 Mã đề thi
               </label>
               <input
@@ -127,39 +152,64 @@ export default function GenerateExamPage() {
                 value={examCode}
                 onChange={(e) => setExamCode(e.target.value)}
                 placeholder="001"
-                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 px-3.5 text-base font-semibold outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 px-3.5 text-base font-bold outline-none focus:border-blue-600 focus:ring-3 focus:ring-blue-100"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="gen-mode" className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
-              Chế độ sinh đề
+            <label
+              htmlFor="gen-mode"
+              className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            >
+              Chế độ biên soạn
             </label>
             <select
               id="gen-mode"
               value={mode}
               onChange={(e) => setMode(e.target.value as "hybrid" | "variation" | "ai_new")}
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3 text-base outline-none focus:border-blue-600 focus:ring-3 focus:ring-blue-100"
             >
-              <option value="hybrid">Hybrid (Biến thể kho đề + AI sáng tạo mới)</option>
-              <option value="variation">Variation (Biến thể số liệu từ kho RAG)</option>
-              <option value="ai_new">AI New (Sinh mới 100% tham khảo RAG)</option>
+              <option value="hybrid">Hybrid — Biến thể kho đề + Sáng tạo mới chuẩn GDPT 2018</option>
+              <option value="variation">Variation — Đổi số liệu &amp; mô hình từ kho đề RAG</option>
+              <option value="ai_new">AI New — Sáng tạo mới 100% bám sát ma trận Bộ GD&amp;ĐT</option>
             </select>
           </div>
 
           <div>
-            <label htmlFor="gen-topics" className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
-              Chuyên đề trọng tâm (cách nhau dấu phẩy, bỏ trống = tổng hợp)
+            <label
+              htmlFor="gen-topics"
+              className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
+            >
+              Chuyên đề trọng tâm (bỏ trống = phủ toàn diện ma trận THPTQG)
             </label>
             <input
               id="gen-topics"
               type="text"
               value={topicsText}
               onChange={(e) => setTopicsText(e.target.value)}
-              placeholder="VD: Hàm số, Tích phân, Oxyz, Xác suất"
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 px-3.5 text-base outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+              placeholder="VD: Khảo sát hàm số, Nguyên hàm - Tích phân, Oxyz"
+              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 px-3.5 text-base outline-none focus:border-blue-600 focus:ring-3 focus:ring-blue-100"
             />
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {QUICK_TOPICS.map((t) => {
+                const selected = topicsText.includes(t);
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => toggleQuickTopic(t)}
+                    className={`min-h-[30px] rounded-lg border px-2.5 py-0.5 text-xs font-medium transition ${
+                      selected
+                        ? "border-blue-600 bg-blue-50 text-blue-700"
+                        : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                    }`}
+                  >
+                    + {t}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-2.5">
@@ -174,7 +224,7 @@ export default function GenerateExamPage() {
                 max={20}
                 value={mcqCount}
                 onChange={(e) => setMcqCount(Number(e.target.value))}
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-base outline-none focus:border-indigo-600"
+                className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-base font-semibold outline-none focus:border-blue-600"
               />
             </div>
             <div>
@@ -188,7 +238,7 @@ export default function GenerateExamPage() {
                 max={10}
                 value={tfCount}
                 onChange={(e) => setTfCount(Number(e.target.value))}
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-base outline-none focus:border-indigo-600"
+                className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-base font-semibold outline-none focus:border-blue-600"
               />
             </div>
             <div>
@@ -202,7 +252,7 @@ export default function GenerateExamPage() {
                 max={12}
                 value={saCount}
                 onChange={(e) => setSaCount(Number(e.target.value))}
-                className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-base outline-none focus:border-indigo-600"
+                className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 px-3 text-base font-semibold outline-none focus:border-blue-600"
               />
             </div>
           </div>
@@ -217,48 +267,58 @@ export default function GenerateExamPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-50"
           >
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Đang sinh đề &amp; kiểm chứng SymPy...
+                Đang biên soạn đề &amp; kiểm chứng SymPy...
               </>
             ) : (
               <>
                 <Sparkles className="h-4 w-4" />
-                Sinh đề chuẩn THPTQG
+                Sinh đề chuẩn Bộ GD&amp;ĐT
               </>
             )}
           </button>
         </form>
 
         {exam && (
-          <section className="mt-6 space-y-3">
-            <div className="flex flex-col gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="text-sm text-indigo-950">
+          <section className="mt-6 space-y-3.5">
+            <div className="flex flex-col gap-3 rounded-2xl border border-blue-200 bg-blue-50/80 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="text-sm text-blue-950">
                 <strong className="block">{exam.title}</strong>
-                <span>Tổng {exam.total_questions} câu hỏi đã cấp ID &amp; QR</span>
+                <span className="text-xs text-blue-800">
+                  Đã tạo {exam.total_questions} câu hỏi · Sẵn sàng thi thử hoặc in PDF kèm QR
+                </span>
               </div>
-              <a
-                href={`${API_BASE}/api/exams/${encodeURIComponent(exam.exam_id)}/pdf`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
-              >
-                <Download className="h-4 w-4" />
-                Tải PDF kèm ID &amp; QR
-              </a>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href={`/exams/${encodeURIComponent(exam.exam_id)}`}
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-semibold text-blue-700 shadow-2xs hover:bg-blue-50 sm:text-sm"
+                >
+                  <Play className="h-3.5 w-3.5" /> Làm bài online
+                </Link>
+                <a
+                  href={`${API_BASE}/api/exams/${encodeURIComponent(exam.exam_id)}/pdf`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-700 sm:text-sm"
+                >
+                  <Download className="h-4 w-4" />
+                  Tải PDF Bộ GD&amp;ĐT
+                </a>
+              </div>
             </div>
 
             {exam.questions.map((q, idx) => (
               <div
                 key={q.short_id}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs"
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="mb-2.5 flex items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-700">
+                    <span className="rounded-md bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700">
                       Câu {idx + 1} · {q.short_id}
                     </span>
                     {q.is_math_verified && (
@@ -266,6 +326,7 @@ export default function GenerateExamPage() {
                         <CheckCircle2 className="h-3 w-3" /> SymPy Verified
                       </span>
                     )}
+                    {q.topic && <span className="text-xs text-slate-500">{q.topic}</span>}
                   </div>
                   <Link
                     href={`/q/${q.short_id}?examId=${encodeURIComponent(exam.exam_id)}`}
@@ -274,18 +335,13 @@ export default function GenerateExamPage() {
                     Mở <ExternalLink className="h-3.5 w-3.5" />
                   </Link>
                 </div>
-                <div className="mt-2.5 text-sm leading-relaxed text-slate-800">
-                  <MathText text={q.content_latex} />
-                </div>
-                {q.image_urls && q.image_urls.length > 0 && (
-                  <div className="mt-3 flex justify-center">
-                    <SafeImage
-                      src={q.image_urls[0]}
-                      alt={`Hình minh họa ${q.short_id}`}
-                      className="max-h-56 w-auto rounded-xl border border-slate-200 bg-white p-1.5"
-                    />
-                  </div>
-                )}
+
+                <QuestionStem
+                  shortId={q.short_id}
+                  contentLatex={q.content_latex}
+                  imageUrls={q.image_urls}
+                  isAiGenerated={q.is_ai_generated ?? true}
+                />
               </div>
             ))}
           </section>

@@ -1,30 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const jakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-jakarta-sans",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
 });
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
-  themeColor: "#4f46e5",
+  themeColor: "#2563eb",
 };
 
 export const metadata: Metadata = {
-  title: "ExamCheck THPTQG — Tra cứu ID & Lời giải",
+  title: "ExamCheck THPTQG — Tra cứu ID, Đề thi & Lời giải Toán",
   description:
-    "Tra cứu bài tập Toán THPTQG chương trình mới theo mã ID hoặc quét mã QR, kèm lời giải chi tiết.",
+    "Nền tảng tra cứu bài tập Toán THPTQG bằng mã ID/QR, tự động cắt ảnh tách đề PDF 22 câu và sinh đề chuẩn Bộ GD&ĐT.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -48,11 +43,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="vi"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
+    <html lang="vi" className={`${jakartaSans.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-slate-50 font-sans text-slate-900 selection:bg-blue-100 selection:text-blue-950">
         {children}
       </body>
     </html>

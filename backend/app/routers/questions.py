@@ -1,5 +1,6 @@
 import sys
 from fastapi import APIRouter, HTTPException, Response
+from sympy import sympify
 from app.core.supabase_client import get_supabase_client
 from app.models.schemas import (
     CheckAnswerRequest,
@@ -54,6 +55,34 @@ def _normalize_num_str(val: str) -> str:
     return val.strip().replace(",", ".").replace(" ", "")
 
 
+def is_short_answer_match(user_raw: str, correct_obj: dict) -> bool:
+    u_str = _normalize_num_str(user_raw)
+    if not u_str:
+        return False
+    candidates = [
+        _normalize_num_str(str(correct_obj.get("value", ""))),
+        *[_normalize_num_str(str(x)) for x in correct_obj.get("alternatives", [])],
+    ]
+    candidates = [c for c in candidates if c]
+    if u_str in candidates:
+        return True
+    try:
+        u_expr = sympify(u_str)
+        u_float = float(u_expr.evalf())
+        for c_str in candidates:
+            try:
+                c_expr = sympify(c_str)
+                if (u_expr - c_expr).simplify() == 0:
+                    return True
+                if abs(u_float - float(c_expr.evalf())) <= 1e-3:
+                    return True
+            except Exception:
+                continue
+    except Exception:
+        return False
+    return False
+
+
 def _apply_cache_headers(response: Response, q: dict) -> None:
     if q.get("is_public", True):
         response.headers["Cache-Control"] = (
@@ -64,18 +93,49 @@ def _apply_cache_headers(response: Response, q: dict) -> None:
 
 
 def _attach_exam_id(q: dict) -> dict:
-    if q.get("exam_id") or not q.get("id"):
+    if not q.get("id"):
         return q
     sb = get_supabase_client()
     if sb is None:
         return q
     try:
         eq = sb.table("exam_questions").select("exam_id").eq("question_id", q["id"]).limit(1).execute()
-        if eq.data:
-            return {**q, "exam_id": eq.data[0]["exam_id"]}
+        if not eq.data:
+            return q
+        exam_id = eq.data[0]["exam_id"]
+        siblings_res = (
+            sb.table("exam_questions")
+            .select("question_id, section, order_index, questions(short_id)")
+            .eq("exam_id", exam_id)
+            .order("section")
+            .order("order_index")
+            .execute()
+        )
+        sids = [
+            r["questions"]["short_id"]
+            for r in (siblings_res.data or [])
+            if isinstance(r.get("questions"), dict) and r["questions"].get("short_id")
+        ]
+        cur_sid = q["short_id"]
+        prev_sid = None
+        next_sid = None
+        q_idx = None
+        if cur_sid in sids:
+            pos = sids.index(cur_sid)
+            q_idx = pos + 1
+            if pos > 0:
+                prev_sid = sids[pos - 1]
+            if pos < len(sids) - 1:
+                next_sid = sids[pos + 1]
+        return {
+            **q,
+            "exam_id": exam_id,
+            "prev_short_id": prev_sid,
+            "next_short_id": next_sid,
+            "question_index": q_idx,
+        }
     except Exception:
-        pass
-    return q
+        return q
 
 
 @router.get("/{short_id}", response_model=QuestionOut)
@@ -107,12 +167,7 @@ def check_question_answer(short_id: str, payload: CheckAnswerRequest) -> CheckAn
     elif q_type == "true_false":
         is_correct = all(bool(user_ans.get(k)) == bool(correct.get(k)) for k in ("a", "b", "c", "d"))
     else:
-        val = _normalize_num_str(str(user_ans.get("value", "")))
-        accepted = [
-            _normalize_num_str(str(correct.get("value", ""))),
-            *[_normalize_num_str(str(x)) for x in correct.get("alternatives", [])],
-        ]
-        is_correct = bool(val) and val in accepted
+        is_correct = is_short_answer_match(str(user_ans.get("value", "")), correct)
 
     sb = get_supabase_client()
     if sb is not None and q.get("id"):

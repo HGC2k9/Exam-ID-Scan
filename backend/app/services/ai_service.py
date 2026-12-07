@@ -5,22 +5,33 @@ from google import genai
 from google.genai import types
 from app.core.config import settings
 
-_PARSE_PROMPT = """Bạn là chuyên gia Toán THPT Việt Nam (chương trình GDPT 2018).
-Hãy đọc ảnh trang đề thi này và trích xuất các câu hỏi ĐỀ BÀI Toán trên trang (một đề chuẩn gồm tối đa 22 câu: 12 MCQ, 4 Đúng/Sai, 6 Trả lời ngắn).
-QUAN TRỌNG:
-- Nếu trang ảnh này CHỈ là trang Bảng đáp án / Hướng dẫn giải cuối đề (không có đề bài câu hỏi mới), hãy trả về [].
-- Nếu có phần ĐÁP ÁN / HƯỚNG DẪN GIẢI cuối đề được cung cấp kèm theo, BẮT BUỘC đối chiếu đúng số câu để lấy đáp án và lời giải từ phần đáp án đó làm "answer" và "solution_latex" (không tự giải lại nếu đã có lời giải trong đề). Chỉ tự giải nếu phần đáp án không có câu đó.
+_PARSE_PROMPT = """Bạn là chuyên gia số hóa đề thi Toán THPT Việt Nam (chương trình GDPT 2018).
+Hãy đọc ảnh trang đề thi này và tách TỪNG CÂU HỎI ĐỀ BÀI trên trang (một đề chuẩn gồm tối đa 22 câu: Phần I 12 câu MCQ, Phần II 4 câu Đúng/Sai, Phần III 6 câu Trả lời ngắn).
 
-Mỗi phần tử trong mảng JSON phải có đúng các trường sau:
-- "question_type": "mcq" (4 lựa chọn A/B/C/D) | "true_false" (4 ý a/b/c/d Đúng/Sai) | "short_answer" (trả lời ngắn)
-- "content_latex": nội dung câu hỏi, mọi công thức bọc trong $...$ hoặc $$...$$. KHÔNG dùng \\begin{center} hoặc \\begin{tabular}; nếu có bảng biến thiên/số liệu dùng $$\\begin{array}{...}...\\end{array}$$ hoặc chỉ mô tả ngắn khi đã có hình vẽ.
-- "options": với "mcq" là {"A": "...", "B": "...", "C": "...", "D": "..."}; với "true_false" là {"a": "...", "b": "...", "c": "...", "d": "..."}; với "short_answer" là {}
-- "answer": với "mcq" là {"correct": "A"}; với "true_false" là {"a": true, "b": false, "c": true, "d": false}; với "short_answer" là {"value": "12.5"}
-- "solution_latex": lời giải chi tiết lấy từ phần đáp án cuối đề (bọc công thức trong $...$).
-- "topic": chuyên đề ngắn gọn (VD: "Hàm số", "Tích phân", "Oxyz", "Xác suất", "Logarit")
+QUY TẮC CỐT LÕI (BẮT BUỘC TUÂN THỦ):
+1. Nếu trang này CHỈ chứa Bảng đáp án hoặc Hướng dẫn giải cuối đề (không phải trang đề bài), trả về [].
+2. TÁCH VÙNG ĐỀ BÀI BẰNG TỌA ĐỘ ẢNH ("question_bbox"):
+   - Trả về "question_bbox": [ymin, xmin, ymax, xmax] theo thang 0..1000 bao trùm TRỌN VẸN vùng đề dẫn của câu hỏi (từ chữ "Câu X." qua toàn bộ công thức, bảng biến thiên, bảng số liệu, hình vẽ minh họa của câu đó):
+     + Với câu "mcq" (4 lựa chọn A, B, C, D): vùng "question_bbox" BAO TRÙM phần đề dẫn + hình vẽ/bảng biểu (nếu có) và DỪNG NGAY PHÍA TRÊN dòng phương án A. B. C. D. (KHÔNG cắt dính 4 phương án A, B, C, D vào ảnh đề dẫn, trừ khi 4 phương án là 4 hình vẽ đồ thị).
+     + Với câu "true_false" (Đúng/Sai): vùng "question_bbox" bao trùm phần dẫn + hình vẽ/bảng biểu và dừng ngay phía trên ý a).
+     + Với câu "short_answer" (Trả lời ngắn): vùng "question_bbox" bao trùm toàn bộ câu hỏi + hình vẽ/bảng biểu của câu đó.
+3. TÁCH 4 LỰA CHỌN TRẮC NGHIỆM ("options"):
+   - Với "mcq": trích xuất chính xác nội dung 4 phương án vào {"A": "...", "B": "...", "C": "...", "D": "..."} (KHÔNG ghi lặp lại chữ "A.", "B." ở đầu giá trị; mọi công thức/số liệu bọc trong $...$).
+   - Với "true_false": trích xuất 4 mệnh đề vào {"a": "...", "b": "...", "c": "...", "d": "..."} (không lặp lại "a)", bọc công thức trong $...$).
+   - Với "short_answer": {}.
+4. ĐÁP ÁN & LỜI GIẢI TỪ CUỐI ĐỀ:
+   - Đối chiếu phần ĐÁP ÁN & HƯỚNG DẪN GIẢI cuối đề (đính kèm bên dưới nếu có) để lấy chính xác "answer" và "solution_latex" của câu đó (không tự giải lại nếu đề đã có lời giải). Chỉ tự giải khi phần đáp án không có.
+
+Mỗi phần tử trong JSON array phải có đúng các trường:
+- "question_type": "mcq" | "true_false" | "short_answer"
+- "question_bbox": [ymin, xmin, ymax, xmax] (thang 0..1000, bắt buộc có cho mọi câu hỏi trên trang)
+- "content_latex": văn bản đề dẫn câu hỏi chuẩn LaTeX ($...$, không dùng \\begin{center} hay \\begin{tabular})
+- "options": object theo quy tắc mục 3
+- "answer": {"correct": "A"} (mcq) | {"a": true, "b": false, "c": true, "d": false} (true_false) | {"value": "12.5"} (short_answer)
+- "solution_latex": lời giải chi tiết chuẩn LaTeX ($...$)
+- "topic": chuyên đề ngắn gọn (VD: "Hàm số", "Nguyên hàm - Tích phân", "Oxyz", "Xác suất", "Thống kê", "Hình học không gian")
 - "difficulty": "nhan_biet" | "thong_hieu" | "van_dung" | "van_dung_cao"
 - "grade": 10 | 11 | 12
-- "figure_bbox": null nếu không có hình vẽ/đồ thị; nếu có hình vẽ minh họa cho câu này, trả về [ymin, xmin, ymax, xmax] theo thang 0..1000.
 
 Chỉ trả về JSON array hợp lệ, không giải thích thêm."""
 
@@ -41,7 +52,7 @@ def parse_gemini_json_list(raw_text: str | None) -> list[dict[str, Any]]:
         data = json.loads(text)
     except json.JSONDecodeError:
         fixed = re.sub(
-            r'\\(.)',
+            r"\\(.)",
             lambda m: m.group(0) if m.group(1) in '"\\/bfnrtu' else r"\\" + m.group(1),
             text,
         )
@@ -53,7 +64,7 @@ def parse_exam_page_with_gemini(
     image_bytes: bytes,
     answer_context: str = "",
 ) -> list[dict[str, Any]]:
-    """Dùng Gemini Multimodal tách câu hỏi, LaTeX, ghép lời giải từ đáp án cuối đề và tọa độ hình."""
+    """Dùng Gemini Multimodal tách tọa độ ảnh câu hỏi, 4 lựa chọn ABCD và ghép lời giải cuối đề."""
     client = _get_genai_client()
     prompt = _PARSE_PROMPT
     if answer_context.strip():

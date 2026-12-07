@@ -1,8 +1,11 @@
+import base64
 import html
 import re
 from io import BytesIO
 from typing import Any
+import httpx
 import pymupdf
+from PIL import Image
 from app.services.qr_service import generate_qr_base64
 
 _LATEX_SYMBOLS = {
@@ -137,18 +140,51 @@ def _latex_to_html(text: str) -> str:
     return s
 
 
+def _normalize_img_for_pdf(url: str) -> str:
+    """Chuyển URL ảnh từ xa hoặc WebP sang data URI PNG/SVG để PyMuPDF Story nhúng 100% ổn định."""
+    u = url.strip()
+    if not u:
+        return ""
+    if u.startswith("data:image/png") or u.startswith("data:image/jpeg") or u.startswith("data:image/svg"):
+        return u
+    try:
+        raw_bytes: bytes | None = None
+        if u.startswith("data:image/"):
+            _, b64_part = u.split(",", 1)
+            raw_bytes = base64.b64decode(b64_part)
+        elif u.startswith("http://") or u.startswith("https://"):
+            resp = httpx.get(u, timeout=4.0, follow_redirects=True)
+            if resp.status_code == 200:
+                raw_bytes = resp.content
+        if raw_bytes:
+            im = Image.open(BytesIO(raw_bytes))
+            out = BytesIO()
+            im.save(out, format="PNG")
+            return f"data:image/png;base64,{base64.b64encode(out.getvalue()).decode('ascii')}"
+    except Exception:
+        return ""
+    return ""
+
+
 def _render_question_html(idx: int, q: dict[str, Any]) -> str:
     short_id = html.escape(str(q.get("short_id", "")))
     content = _latex_to_html(str(q.get("content_latex", "")))
     qr_uri = q.get("qr_base64") or generate_qr_base64(short_id)
     q_type = q.get("question_type", "mcq")
     options = q.get("options") or {}
-    images = q.get("image_urls") or []
+    images = [ _normalize_img_for_pdf(str(u)) for u in (q.get("image_urls") or []) ]
+    images = [u for u in images if u]
+    is_uploaded_stem_img = (not q.get("is_ai_generated", True)) and len(images) > 0
 
+    img_width = "375" if is_uploaded_stem_img else "240"
     diagrams_html = "".join(
-        f'<div class="diagram"><img src="{html.escape(str(u))}" width="240" /></div>'
+        f'<div class="diagram"><img src="{html.escape(u)}" width="{img_width}" /></div>'
         for u in images
-        if str(u).strip()
+    )
+    stem_header = (
+        f'<div><b>Câu {idx}.</b> <span class="badge">[ID: {short_id}]</span></div>'
+        if is_uploaded_stem_img
+        else f'<div><b>Câu {idx}.</b> {content} <span class="badge">[ID: {short_id}]</span></div>'
     )
 
     options_html = ""
@@ -181,7 +217,7 @@ def _render_question_html(idx: int, q: dict[str, Any]) -> str:
       <table class="q-table">
         <tr>
           <td class="q-body">
-            <div><b>Câu {idx}.</b> {content} <span class="badge">[ID: {short_id}]</span></div>
+            {stem_header}
             {diagrams_html}
             {options_html}
           </td>

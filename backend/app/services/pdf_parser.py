@@ -1,3 +1,4 @@
+import base64
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -13,20 +14,70 @@ from app.services.qr_service import generate_qr_base64
 _SECTION_MAP = {"mcq": 1, "true_false": 2, "short_answer": 3}
 _MAX_WORKERS = 6
 _MAX_QUESTIONS = 22
+_BUCKET_READY = False
 
 
-def _crop_and_upload_figure(
+def _ensure_exam_assets_bucket() -> None:
+    """Tự động tạo bucket công khai exam-assets nếu trên Supabase chưa có."""
+    global _BUCKET_READY
+    if _BUCKET_READY:
+        return
+    sb = get_supabase_client()
+    if sb is None:
+        return
+    try:
+        sb.storage.create_bucket("exam-assets", options={"public": True})
+    except Exception:
+        pass
+    _BUCKET_READY = True
+
+
+def _clean_option_prefix(key: str, val: Any) -> str:
+    s = str(val or "").strip()
+    pattern = rf"^(?:{re.escape(key)}[\.\)]\s*)"
+    return re.sub(pattern, "", s, flags=re.IGNORECASE).strip()
+
+
+def _normalize_options(q_type: str, raw_opts: Any) -> dict[str, str]:
+    if not isinstance(raw_opts, dict):
+        raw_opts = {}
+    if q_type == "mcq":
+        return {
+            k: _clean_option_prefix(k, raw_opts.get(k) or raw_opts.get(k.lower()) or k)
+            for k in ("A", "B", "C", "D")
+        }
+    if q_type == "true_false":
+        return {
+            k: _clean_option_prefix(k, raw_opts.get(k) or raw_opts.get(k.upper()) or "")
+            for k in ("a", "b", "c", "d")
+        }
+    return {}
+
+
+def _crop_and_upload_region(
     page_png: bytes,
     bbox: list[int | float] | None,
-    short_id: str,
+    storage_key: str,
+    full_width_pad: bool = False,
 ) -> list[str]:
-    """Cắt hình vẽ theo bbox [ymin, xmin, ymax, xmax] (0..1000) và upload lên Supabase Storage."""
+    """Cắt ảnh vùng đề câu hỏi (hoặc hình vẽ), upload Supabase Storage, fallback WebP base64 nếu lỗi."""
     if not bbox or len(bbox) != 4:
         return []
     try:
         ymin, xmin, ymax, xmax = [max(0.0, min(1000.0, float(v))) for v in bbox]
-        if ymax <= ymin or xmax <= xmin:
+        if ymax - ymin < 12 or xmax - xmin < 20:
             return []
+
+        # Mở rộng nhẹ lề để không bị cắt sát nét chữ/công thức
+        ymin = max(0.0, ymin - 8.0)
+        ymax = min(1000.0, ymax + 10.0)
+        if full_width_pad:
+            xmin = max(0.0, min(xmin - 12.0, 45.0))
+            xmax = min(1000.0, max(xmax + 12.0, 955.0))
+        else:
+            xmin = max(0.0, xmin - 10.0)
+            xmax = min(1000.0, xmax + 10.0)
+
         img = Image.open(BytesIO(page_png))
         w, h = img.size
         crop_box = (
@@ -36,21 +87,32 @@ def _crop_and_upload_figure(
             int(ymax / 1000.0 * h),
         )
         cropped = img.crop(crop_box)
-        buf = BytesIO()
-        cropped.save(buf, format="PNG")
+
+        webp_buf = BytesIO()
+        cropped.save(webp_buf, format="WEBP", quality=86, method=4)
+        webp_bytes = webp_buf.getvalue()
+
         sb = get_supabase_client()
-        if sb is None:
-            return []
-        storage_path = f"figures/{short_id}.png"
-        sb.storage.from_("exam-assets").upload(
-            storage_path,
-            buf.getvalue(),
-            file_options={"content-type": "image/png", "upsert": "true"},
-        )
-        public_url = sb.storage.from_("exam-assets").get_public_url(storage_path)
-        return [public_url] if public_url else []
-    except Exception:
-        return []  # shortcut: bỏ qua ảnh nếu chưa tạo bucket exam-assets trên Supabase
+        if sb is not None:
+            try:
+                _ensure_exam_assets_bucket()
+                sb.storage.from_("exam-assets").upload(
+                    storage_key,
+                    webp_bytes,
+                    file_options={"content-type": "image/webp", "upsert": "true"},
+                )
+                public_url = sb.storage.from_("exam-assets").get_public_url(storage_key)
+                if public_url:
+                    return [public_url]
+            except Exception as exc:
+                print(f"[pdf_parser] storage upload fallback for {storage_key}: {exc}", file=sys.stderr)
+
+        # Fallback data URI gọn nhẹ để ảnh đề câu hỏi luôn hiển thị 100%
+        b64 = base64.b64encode(webp_bytes).decode("ascii")
+        return [f"data:image/webp;base64,{b64}"]
+    except Exception as exc:
+        print(f"[pdf_parser] crop failed for {storage_key}: {exc}", file=sys.stderr)
+        return []
 
 
 def _ocr_single_page(task: tuple[int, bytes, str]) -> tuple[int, bytes, list[dict[str, Any]]]:
@@ -66,12 +128,20 @@ def _ocr_single_page(task: tuple[int, bytes, str]) -> tuple[int, bytes, list[dic
 
 
 def _enrich_single_question(
-    task: tuple[int, bytes, Any, dict[str, Any]],
+    task: tuple[int, bytes, Any, Any, dict[str, Any]],
 ) -> tuple[int, dict[str, Any], list[float] | None, str] | None:
-    idx, page_png, bbox, row = task
+    idx, page_png, q_bbox, fig_bbox, row = task
     try:
         short_id = row["short_id"]
-        image_urls = _crop_and_upload_figure(page_png, bbox, short_id)
+        # Ưu tiên cắt ảnh vùng đề câu hỏi (question_bbox), fallback sang figure_bbox nếu có
+        target_bbox = q_bbox if (isinstance(q_bbox, list) and len(q_bbox) == 4) else fig_bbox
+        is_stem_crop = target_bbox is q_bbox and target_bbox is not None
+        image_urls = _crop_and_upload_region(
+            page_png,
+            target_bbox,
+            storage_key=f"questions/{short_id}.webp",
+            full_width_pad=is_stem_crop,
+        )
         embedding = embed_text_768(f"{row['topic']} {row['content_latex']}")
         qr_b64 = generate_qr_base64(short_id)
         enriched_row = {**row, "image_urls": image_urls}
@@ -104,14 +174,14 @@ def process_uploaded_pdf(
     max_pages: int = 16,
     created_by: str | None = None,
 ) -> dict[str, Any]:
-    """Render PDF ở luồng chính, chạy song song Gemini OCR + I/O ảnh/embedding và batch insert Supabase."""
+    """Render PDF 165 DPI ở luồng chính, cắt ảnh vùng đề câu hỏi + 4 lựa chọn ABCD và batch insert Supabase."""
     doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     try:
         pages_to_process = min(len(doc), max_pages)
         answer_context = _extract_answer_context(doc)
-        zoom = 120.0 / 72.0
+        # 165 DPI giúp ảnh cắt vùng đề câu hỏi sắc nét trên màn hình Retina iPhone mà vẫn nhẹ
+        zoom = 165.0 / 72.0
         matrix = pymupdf.Matrix(zoom, zoom)
-        # Render toàn bộ trang sang PNG bytes ở luồng chính vì pymupdf.Document không thread-safe
         page_tasks: list[tuple[int, bytes, str]] = [
             (
                 page_idx,
@@ -124,8 +194,66 @@ def process_uploaded_pdf(
         doc.close()
 
     exam_title = (title or "").strip() or filename.rsplit(".", 1)[0]
-    sb = get_supabase_client()
 
+    # Bước 1: Chạy song song Gemini OCR cho các trang và sắp xếp lại theo page_idx
+    if page_tasks:
+        with ThreadPoolExecutor(max_workers=_MAX_WORKERS) as pool:
+            ocr_results = list(pool.map(_ocr_single_page, page_tasks))
+        ocr_results.sort(key=lambda r: r[0])
+    else:
+        ocr_results = []
+
+    # Bước 2: Chuẩn hóa danh sách tối đa 22 câu hỏi theo đúng thứ tự trang & câu
+    question_tasks: list[tuple[int, bytes, Any, Any, dict[str, Any]]] = []
+    q_idx = 0
+    for _, page_png, items in ocr_results:
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            content_latex = str(item.get("content_latex", "")).strip()
+            q_bbox = item.get("question_bbox")
+            if not content_latex and not q_bbox:
+                continue
+            q_type = item.get("question_type", "mcq")
+            if q_type not in _SECTION_MAP:
+                q_type = "mcq"
+
+            row = {
+                "short_id": generate_short_id(),
+                "question_type": q_type,
+                "content_latex": content_latex or f"Câu hỏi {q_idx + 1}",
+                "options": _normalize_options(q_type, item.get("options")),
+                "answer": item.get("answer") or {},
+                "solution_latex": str(item.get("solution_latex", "")).strip() or "Xem đáp án chi tiết.",
+                "image_urls": [],
+                "grade": int(item.get("grade") or 12),
+                "topic": item.get("topic") or "Toán 12",
+                "difficulty": item.get("difficulty") or "thong_hieu",
+                "is_ai_generated": False,
+                "is_math_verified": False,
+                "is_public": True,
+                "created_by": created_by,
+            }
+            question_tasks.append((q_idx, page_png, q_bbox, item.get("figure_bbox"), row))
+            q_idx += 1
+            if len(question_tasks) >= _MAX_QUESTIONS:
+                break
+        if len(question_tasks) >= _MAX_QUESTIONS:
+            break
+
+    # Bước 3: Chạy song song cắt/upload ảnh vùng đề câu hỏi + tạo embedding 768 chiều + QR
+    if question_tasks:
+        with ThreadPoolExecutor(max_workers=_MAX_WORKERS) as pool:
+            raw_enriched = [r for r in pool.map(_enrich_single_question, question_tasks) if r is not None]
+        raw_enriched.sort(key=lambda r: r[0])
+    else:
+        raw_enriched = []
+
+    if not raw_enriched:
+        raise ValueError("Không tách được câu hỏi nào từ file PDF này. Vui lòng kiểm tra lại file đề.")
+
+    # Bước 4: Chỉ tạo bản ghi exams SAU KHI đã tách được câu hỏi (tránh sinh đề rỗng 0 câu)
+    sb = get_supabase_client()
     exam_id: str | None = None
     if sb is not None:
         exam_payload: dict[str, Any] = {
@@ -141,62 +269,6 @@ def process_uploaded_pdf(
         if exam_res.data:
             exam_id = exam_res.data[0]["id"]
 
-    # Bước 1: Chạy song song Gemini OCR cho các trang và sắp xếp lại theo page_idx
-    if page_tasks:
-        with ThreadPoolExecutor(max_workers=_MAX_WORKERS) as pool:
-            ocr_results = list(pool.map(_ocr_single_page, page_tasks))
-        ocr_results.sort(key=lambda r: r[0])
-    else:
-        ocr_results = []
-
-    # Bước 2: Chuẩn hóa danh sách câu hỏi theo đúng thứ tự trang & câu
-    question_tasks: list[tuple[int, bytes, Any, dict[str, Any]]] = []
-    q_idx = 0
-    for _, page_png, items in ocr_results:
-        for item in items:
-            if not isinstance(item, dict):
-                continue
-            content_latex = str(item.get("content_latex", "")).strip()
-            if not content_latex:
-                continue
-            q_type = item.get("question_type", "mcq")
-            if q_type not in _SECTION_MAP:
-                q_type = "mcq"
-
-            row = {
-                "short_id": generate_short_id(),
-                "question_type": q_type,
-                "content_latex": content_latex,
-                "options": item.get("options") or {},
-                "answer": item.get("answer") or {},
-                "solution_latex": str(item.get("solution_latex", "")).strip() or "Đang cập nhật lời giải.",
-                "image_urls": [],
-                "grade": int(item.get("grade") or 12),
-                "topic": item.get("topic") or "Toán 12",
-                "difficulty": item.get("difficulty") or "thong_hieu",
-                "is_ai_generated": False,
-                "is_math_verified": False,
-                "is_public": True,
-                "created_by": created_by,
-            }
-            question_tasks.append((q_idx, page_png, item.get("figure_bbox"), row))
-            q_idx += 1
-            if len(question_tasks) >= _MAX_QUESTIONS:
-                break
-        if len(question_tasks) >= _MAX_QUESTIONS:
-            break
-
-    # Bước 3: Chạy song song crop/upload ảnh + tạo embedding 768 chiều + QR
-    if question_tasks:
-        with ThreadPoolExecutor(max_workers=_MAX_WORKERS) as pool:
-            raw_enriched = [r for r in pool.map(_enrich_single_question, question_tasks) if r is not None]
-        raw_enriched.sort(key=lambda r: r[0])
-    else:
-        raw_enriched = []
-
-    # Bước 4: Batch insert vào questions và exam_questions trên Supabase
-    if sb is not None and raw_enriched:
-        # Đồng nhất tập key giữa mọi phần tử trong batch insert PostgREST
         questions_payload = [
             {**enriched_row, "embedding": embedding}
             for _, enriched_row, embedding, _ in raw_enriched

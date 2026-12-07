@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 from app.core.auth import get_optional_user_id
-from app.models.schemas import GenerateExamRequest
+from app.models.schemas import GenerateExamRequest, GradeExamRequest, GradeExamResponse
+from app.routers.questions import is_short_answer_match
 from app.services.exam_generator import (
     delete_exam,
     generate_thptqg_exam,
@@ -38,6 +39,8 @@ async def upload_exam_pdf(
             exam_year=exam_year,
             created_by=user_id,
         )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
@@ -61,6 +64,8 @@ async def generate_exam(
             short_answer_count=payload.short_answer_count,
             created_by=user_id,
         )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
@@ -91,6 +96,67 @@ async def remove_exam(exam_id: str):
     if not delete_exam(exam_id):
         raise HTTPException(status_code=404, detail="Không tìm thấy đề thi để xóa.")
     return {"status": "deleted", "exam_id": exam_id}
+
+
+@router.post("/{exam_id}/grade", response_model=GradeExamResponse)
+async def grade_full_exam(exam_id: str, payload: GradeExamRequest) -> GradeExamResponse:
+    """Chấm điểm toàn bộ đề thi theo thang điểm chuẩn Bộ GD&ĐT (GDPT 2018)."""
+    exam_data = get_exam_for_export(exam_id)
+    if not exam_data:
+        raise HTTPException(status_code=404, detail="Không tìm thấy đề thi để chấm điểm.")
+
+    tf_scale = {0: 0.0, 1: 0.1, 2: 0.25, 3: 0.5, 4: 1.0}
+    total_score = 0.0
+    max_score = 0.0
+    correct_full = 0
+    results: dict[str, dict] = {}
+
+    for q in exam_data.get("questions") or []:
+        sid = q["short_id"]
+        q_type = q.get("question_type", "mcq")
+        correct = q.get("answer") or {}
+        u_ans = payload.answers.get(sid) or {}
+
+        if q_type == "mcq":
+            q_max = 0.25
+            choice = str(u_ans.get("choice", "")).upper()
+            is_ok = bool(choice) and choice == str(correct.get("correct", "")).upper()
+            earned = 0.25 if is_ok else 0.0
+        elif q_type == "true_false":
+            q_max = 1.0
+            matched = sum(
+                1
+                for k in ("a", "b", "c", "d")
+                if k in u_ans and bool(u_ans.get(k)) == bool(correct.get(k))
+            )
+            is_ok = matched == 4
+            earned = tf_scale.get(matched, 0.0)
+        else:
+            q_max = 0.5
+            is_ok = is_short_answer_match(str(u_ans.get("value", "")), correct)
+            earned = 0.5 if is_ok else 0.0
+
+        max_score += q_max
+        total_score += earned
+        if is_ok:
+            correct_full += 1
+
+        results[sid] = {
+            "is_correct": is_ok,
+            "earned_points": round(earned, 2),
+            "max_points": q_max,
+            "correct_answer": correct,
+            "solution_latex": q.get("solution_latex", ""),
+        }
+
+    return GradeExamResponse(
+        exam_id=exam_id,
+        total_score=round(total_score, 2),
+        max_score=round(max_score, 2),
+        correct_full_count=correct_full,
+        total_questions=len(exam_data.get("questions") or []),
+        results=results,
+    )
 
 
 @router.get("/{exam_id}/pdf")
