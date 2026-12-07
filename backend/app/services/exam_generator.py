@@ -5,7 +5,7 @@ from google import genai
 from google.genai import types
 from app.core.config import settings
 from app.core.supabase_client import get_supabase_client
-from app.services.ai_service import embed_text_768
+from app.services.ai_service import embed_text_768, parse_gemini_json_list
 from app.services.id_generator import generate_short_id
 from app.services.math_verifier import verify_question_math
 from app.services.qr_service import generate_qr_base64
@@ -93,9 +93,7 @@ Mỗi phần tử gồm:
             temperature=0.4,
         ),
     )
-    items = json.loads((response.text or "[]").strip())
-    if not isinstance(items, list):
-        items = []
+    items = parse_gemini_json_list(response.text)
 
     sb = get_supabase_client()
     exam_id = str(uuid.uuid4())
@@ -170,32 +168,94 @@ Mỗi phần tử gồm:
     return exam_bundle
 
 
+def list_saved_exams(source_type: str | None = None, limit: int = 50) -> list[dict[str, Any]]:
+    """Lấy danh sách đề đã upload hoặc đã sinh (mới nhất trước), kèm số lượng câu hỏi."""
+    sb = get_supabase_client()
+    if sb is not None:
+        try:
+            query = sb.table("exams").select("*, exam_questions(count)").order("created_at", desc=True).limit(limit)
+            if source_type in {"upload", "generated"}:
+                query = query.eq("source_type", source_type)
+            res = query.execute()
+            rows = []
+            for row in res.data or []:
+                eq_count = row.get("exam_questions") or []
+                count = eq_count[0].get("count", 0) if eq_count else 0
+                rows.append(
+                    {
+                        "id": row["id"],
+                        "title": row["title"],
+                        "source_type": row["source_type"],
+                        "school_or_source": row.get("school_or_source"),
+                        "exam_year": row.get("exam_year"),
+                        "created_at": row.get("created_at"),
+                        "question_count": count,
+                    }
+                )
+            return rows
+        except Exception:
+            pass  # fallback về cache RAM nếu Supabase chưa sẵn sàng
+
+    cached = []
+    for eid, bundle in reversed(list(_GENERATED_EXAMS_CACHE.items())):
+        if source_type and source_type != "generated":
+            continue
+        cached.append(
+            {
+                "id": eid,
+                "title": bundle["title"],
+                "source_type": "generated",
+                "school_or_source": None,
+                "exam_year": 2027,
+                "created_at": None,
+                "question_count": bundle.get("total_questions", len(bundle.get("questions", []))),
+            }
+        )
+    return cached[:limit]
+
+
 def get_exam_for_export(exam_id: str) -> dict[str, Any] | None:
-    """Lấy dữ liệu đề thi (từ cache hoặc Supabase) để xuất PDF kèm ID & QR."""
+    """Lấy dữ liệu đề thi (từ cache hoặc Supabase) để xem chi tiết và xuất PDF kèm ID & QR."""
     if exam_id in _GENERATED_EXAMS_CACHE:
         return _GENERATED_EXAMS_CACHE[exam_id]
 
     sb = get_supabase_client()
     if sb is None:
         return None
-    exam_res = sb.table("exams").select("*").eq("id", exam_id).limit(1).execute()
-    if not exam_res.data:
+    try:
+        exam_res = sb.table("exams").select("*").eq("id", exam_id).limit(1).execute()
+        if not exam_res.data:
+            return None
+        exam_row = exam_res.data[0]
+        eq_res = (
+            sb.table("exam_questions")
+            .select("section, order_index, questions(*)")
+            .eq("exam_id", exam_id)
+            .order("section")
+            .order("order_index")
+            .execute()
+        )
+    except Exception:
         return None
-    eq_res = (
-        sb.table("exam_questions")
-        .select("section, order_index, questions(*)")
-        .eq("exam_id", exam_id)
-        .order("section")
-        .order("order_index")
-        .execute()
-    )
+
     questions = []
     for row in eq_res.data or []:
         q = row.get("questions")
         if q:
-            questions.append({**q, "qr_base64": generate_qr_base64(q["short_id"])})
+            questions.append(
+                {
+                    **q,
+                    "section": row.get("section"),
+                    "order_index": row.get("order_index"),
+                    "qr_base64": generate_qr_base64(q["short_id"]),
+                }
+            )
     return {
         "exam_id": exam_id,
-        "title": exam_res.data[0]["title"],
+        "title": exam_row["title"],
+        "source_type": exam_row.get("source_type"),
+        "school_or_source": exam_row.get("school_or_source"),
+        "exam_year": exam_row.get("exam_year"),
+        "created_at": exam_row.get("created_at"),
         "questions": questions,
     }

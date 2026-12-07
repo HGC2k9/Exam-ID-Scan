@@ -1,6 +1,10 @@
-from fastapi import APIRouter, File, Form, HTTPException, Response, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Query, Response, UploadFile
 from app.models.schemas import GenerateExamRequest
-from app.services.exam_generator import generate_thptqg_exam, get_exam_for_export
+from app.services.exam_generator import (
+    generate_thptqg_exam,
+    get_exam_for_export,
+    list_saved_exams,
+)
 from app.services.pdf_exporter import export_exam_to_pdf
 from app.services.pdf_parser import process_uploaded_pdf
 
@@ -52,6 +56,21 @@ async def generate_exam(payload: GenerateExamRequest):
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Lỗi sinh đề: {exc}") from exc
+
+
+@router.get("")
+async def list_exams(source_type: str | None = Query(None)):
+    """Lấy danh sách các đề đã upload và đã sinh (mới nhất trước)."""
+    return {"exams": list_saved_exams(source_type=source_type)}
+
+
+@router.get("/{exam_id}")
+async def get_exam_detail(exam_id: str):
+    """Lấy chi tiết đề thi và danh sách câu hỏi theo thứ tự section/order_index."""
+    exam_data = get_exam_for_export(exam_id)
+    if not exam_data:
+        raise HTTPException(status_code=404, detail="Không tìm thấy đề thi.")
+    return exam_data
 
 
 @router.get("/{exam_id}/pdf")

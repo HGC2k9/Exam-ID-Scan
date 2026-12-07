@@ -3,7 +3,7 @@
 import { useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, Upload, Sparkles, QrCode, Camera, Share } from "lucide-react";
+import { Search, Upload, Sparkles, QrCode, Camera, Share, FolderOpen } from "lucide-react";
 import { QrScannerModal } from "@/components/QrScannerModal";
 
 export default function HomePage() {
@@ -117,6 +117,23 @@ export default function HomePage() {
             <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
               Tạo đề thi thử THPTQG mới từ kho câu hỏi hoặc AI biến thể có kiểm chứng SymPy, xuất PDF kèm QR.
             </p>
+          </Link>
+
+          <Link
+            href="/exams"
+            className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-300 active:scale-[0.99] sm:col-span-2"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <FolderOpen className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-semibold">Kho đề đã lưu</h2>
+                <p className="mt-0.5 text-xs text-slate-600 sm:text-sm">
+                  Xem lại đề đã upload hoặc đã sinh, mở nhanh ID từng câu và tải PDF kèm QR.
+                </p>
+              </div>
+            </div>
           </Link>
         </div>
       </div>

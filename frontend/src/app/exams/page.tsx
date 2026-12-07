@@ -1,0 +1,192 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, FolderOpen, Download, ExternalLink, Calendar, FileText, Sparkles } from "lucide-react";
+
+interface ExamSummary {
+  id: string;
+  title: string;
+  source_type: "upload" | "generated";
+  school_or_source?: string | null;
+  exam_year?: number | null;
+  created_at?: string | null;
+  question_count: number;
+}
+
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+function formatDate(iso?: string | null): string {
+  if (!iso) return "Vừa tạo";
+  try {
+    return new Date(iso).toLocaleDateString("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+  } catch {
+    return "";
+  }
+}
+
+export default function ExamsListPage() {
+  const [exams, setExams] = useState<ExamSummary[]>([]);
+  const [sourceFilter, setSourceFilter] = useState<"all" | "upload" | "generated">("all");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLoading(true);
+    const qs = sourceFilter === "all" ? "" : `?source_type=${sourceFilter}`;
+    fetch(`${API_BASE}/api/exams${qs}`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error("Không tải được danh sách kho đề.");
+        return res.json();
+      })
+      .then((data) => {
+        setExams(data.exams || []);
+        setError(null);
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : "Lỗi tải kho đề."))
+      .finally(() => setLoading(false));
+  }, [sourceFilter]);
+
+  return (
+    <main className="min-h-dvh bg-slate-50 text-slate-900 pt-safe pb-safe">
+      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-md">
+        <div className="mx-auto flex max-w-2xl items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-slate-950"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Trang chủ
+          </Link>
+          <span className="text-sm font-semibold text-slate-900">Kho đề đã lưu</span>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-2xl px-4 py-5 sm:px-6">
+        {/* Bộ lọc nguồn đề */}
+        <div className="flex gap-2">
+          {[
+            { key: "all", label: "Tất cả" },
+            { key: "upload", label: "Đã upload" },
+            { key: "generated", label: "AI sinh" },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setSourceFilter(tab.key as "all" | "upload" | "generated")}
+              className={`min-h-[40px] flex-1 rounded-xl border px-3 text-xs font-semibold transition sm:text-sm ${
+                sourceFilter === tab.key
+                  ? "border-indigo-600 bg-indigo-600 text-white"
+                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {loading && (
+          <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+            Đang tải danh sách đề thi...
+          </div>
+        )}
+
+        {error && (
+          <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+            {error}
+          </div>
+        )}
+
+        {!loading && !error && exams.length === 0 && (
+          <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 text-center">
+            <FolderOpen className="mx-auto h-8 w-8 text-slate-400" />
+            <p className="mt-2 text-sm font-medium text-slate-700">
+              Chưa có đề nào trong kho.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+              <Link
+                href="/upload"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                Upload đề PDF
+              </Link>
+              <Link
+                href="/generate"
+                className="inline-flex min-h-[44px] items-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Sinh đề 12+4+6
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {!loading && exams.length > 0 && (
+          <div className="mt-5 space-y-3">
+            {exams.map((exam) => (
+              <div
+                key={exam.id}
+                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                      exam.source_type === "upload"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-amber-50 text-amber-700"
+                    }`}
+                  >
+                    {exam.source_type === "upload" ? (
+                      <>
+                        <FileText className="h-3 w-3" /> Upload
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-3 w-3" /> AI Sinh
+                      </>
+                    )}
+                  </span>
+                  <span className="text-xs font-medium text-slate-500">
+                    {exam.question_count} câu
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+                    <Calendar className="h-3 w-3" />
+                    {formatDate(exam.created_at)}
+                  </span>
+                </div>
+
+                <h2 className="mt-2 text-base font-semibold text-slate-900 leading-snug">
+                  {exam.title}
+                </h2>
+                {exam.school_or_source && (
+                  <p className="mt-1 text-xs text-slate-500">{exam.school_or_source}</p>
+                )}
+
+                <div className="mt-3.5 flex gap-2.5">
+                  <Link
+                    href={`/exams/${encodeURIComponent(exam.id)}`}
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 text-xs font-semibold text-white hover:bg-indigo-700 sm:text-sm"
+                  >
+                    Xem chi tiết <ExternalLink className="h-3.5 w-3.5" />
+                  </Link>
+                  <a
+                    href={`${API_BASE}/api/exams/${encodeURIComponent(exam.id)}/pdf`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:text-sm"
+                  >
+                    <Download className="h-4 w-4" />
+                    PDF
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}

@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Any
 from google import genai
 from google.genai import types
@@ -26,6 +27,24 @@ def _get_genai_client() -> genai.Client:
     return genai.Client(api_key=settings.gemini_api_key)
 
 
+def parse_gemini_json_list(raw_text: str | None) -> list[dict[str, Any]]:
+    """Parse JSON array từ Gemini, tự gỡ markdown fence và escape các dấu \\ LaTeX đơn."""
+    text = (raw_text or "[]").strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text)
+        text = re.sub(r"\s*```$", "", text)
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        fixed = re.sub(
+            r'\\(.)',
+            lambda m: m.group(0) if m.group(1) in '"\\/bfnrtu' else r"\\" + m.group(1),
+            text,
+        )
+        data = json.loads(fixed, strict=False)
+    return data if isinstance(data, list) else []
+
+
 def parse_exam_page_with_gemini(image_bytes: bytes) -> list[dict[str, Any]]:
     """Dùng Gemini Multimodal tách câu hỏi, LaTeX, lời giải và tọa độ hình vẽ từ 1 trang PDF."""
     client = _get_genai_client()
@@ -40,9 +59,7 @@ def parse_exam_page_with_gemini(image_bytes: bytes) -> list[dict[str, Any]]:
             temperature=0.1,
         ),
     )
-    raw = (response.text or "[]").strip()
-    data = json.loads(raw)
-    return data if isinstance(data, list) else []
+    return parse_gemini_json_list(response.text)
 
 
 def embed_text_768(text: str) -> list[float] | None:
