@@ -8,6 +8,7 @@ DifficultyLevel = Literal["nhan_biet", "thong_hieu", "van_dung", "van_dung_cao"]
 
 class QuestionOut(BaseModel):
     short_id: str
+    exam_id: str | None = None
     question_type: QuestionType
     content_latex: str
     options: dict[str, Any] = Field(default_factory=dict)

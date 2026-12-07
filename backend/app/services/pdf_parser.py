@@ -1,3 +1,4 @@
+import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
@@ -10,7 +11,8 @@ from app.services.id_generator import generate_short_id
 from app.services.qr_service import generate_qr_base64
 
 _SECTION_MAP = {"mcq": 1, "true_false": 2, "short_answer": 3}
-_MAX_WORKERS = 4
+_MAX_WORKERS = 6
+_MAX_QUESTIONS = 22
 
 
 def _crop_and_upload_figure(
@@ -51,10 +53,10 @@ def _crop_and_upload_figure(
         return []  # shortcut: bỏ qua ảnh nếu chưa tạo bucket exam-assets trên Supabase
 
 
-def _ocr_single_page(task: tuple[int, bytes]) -> tuple[int, bytes, list[dict[str, Any]]]:
-    page_idx, page_png = task
+def _ocr_single_page(task: tuple[int, bytes, str]) -> tuple[int, bytes, list[dict[str, Any]]]:
+    page_idx, page_png, answer_context = task
     try:
-        items = parse_exam_page_with_gemini(page_png)
+        items = parse_exam_page_with_gemini(page_png, answer_context=answer_context)
         return page_idx, page_png, items
     except RuntimeError:
         raise
@@ -79,23 +81,43 @@ def _enrich_single_question(
         return None
 
 
+def _extract_answer_context(doc: pymupdf.Document) -> str:
+    """Trích xuất văn bản phần Đáp án / Hướng dẫn giải ở nửa sau của PDF."""
+    texts = [doc[i].get_text("text") for i in range(len(doc))]
+    joined = []
+    found_answer_section = False
+    for idx, txt in enumerate(texts):
+        if re.search(r"ĐÁP\s*ÁN|HƯỚNG\s*DẪN\s*GIẢI|BẢNG\s*ĐÁP\s*ÁN", txt, re.IGNORECASE):
+            found_answer_section = True
+        if found_answer_section or idx >= max(1, len(texts) // 2):
+            if txt.strip():
+                joined.append(f"[Trang {idx + 1}]\n{txt.strip()}")
+    return "\n\n".join(joined)[:12000]
+
+
 def process_uploaded_pdf(
     pdf_bytes: bytes,
     filename: str,
     title: str | None = None,
     school_or_source: str | None = None,
     exam_year: int = 2027,
-    max_pages: int = 12,
+    max_pages: int = 16,
+    created_by: str | None = None,
 ) -> dict[str, Any]:
     """Render PDF ở luồng chính, chạy song song Gemini OCR + I/O ảnh/embedding và batch insert Supabase."""
     doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
     try:
         pages_to_process = min(len(doc), max_pages)
-        zoom = 150.0 / 72.0
+        answer_context = _extract_answer_context(doc)
+        zoom = 120.0 / 72.0
         matrix = pymupdf.Matrix(zoom, zoom)
         # Render toàn bộ trang sang PNG bytes ở luồng chính vì pymupdf.Document không thread-safe
-        page_tasks: list[tuple[int, bytes]] = [
-            (page_idx, doc[page_idx].get_pixmap(matrix=matrix, alpha=False).tobytes("png"))
+        page_tasks: list[tuple[int, bytes, str]] = [
+            (
+                page_idx,
+                doc[page_idx].get_pixmap(matrix=matrix, alpha=False).tobytes("png"),
+                answer_context,
+            )
             for page_idx in range(pages_to_process)
         ]
     finally:
@@ -106,19 +128,16 @@ def process_uploaded_pdf(
 
     exam_id: str | None = None
     if sb is not None:
-        exam_res = (
-            sb.table("exams")
-            .insert(
-                {
-                    "title": exam_title,
-                    "source_type": "upload",
-                    "school_or_source": school_or_source,
-                    "exam_year": exam_year,
-                    "curriculum": "GDPT_2018",
-                }
-            )
-            .execute()
-        )
+        exam_payload: dict[str, Any] = {
+            "title": exam_title,
+            "source_type": "upload",
+            "school_or_source": school_or_source,
+            "exam_year": exam_year,
+            "curriculum": "GDPT_2018",
+        }
+        if created_by:
+            exam_payload["created_by"] = created_by
+        exam_res = sb.table("exams").insert(exam_payload).execute()
         if exam_res.data:
             exam_id = exam_res.data[0]["id"]
 
@@ -158,9 +177,14 @@ def process_uploaded_pdf(
                 "is_ai_generated": False,
                 "is_math_verified": False,
                 "is_public": True,
+                "created_by": created_by,
             }
             question_tasks.append((q_idx, page_png, item.get("figure_bbox"), row))
             q_idx += 1
+            if len(question_tasks) >= _MAX_QUESTIONS:
+                break
+        if len(question_tasks) >= _MAX_QUESTIONS:
+            break
 
     # Bước 3: Chạy song song crop/upload ảnh + tạo embedding 768 chiều + QR
     if question_tasks:

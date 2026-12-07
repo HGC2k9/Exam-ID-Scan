@@ -5,7 +5,9 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Download, ExternalLink, CheckCircle2, Trash2 } from "lucide-react";
 import { MathText } from "@/components/MathText";
+import { SafeImage } from "@/components/SafeImage";
 import { ConfirmDeleteModal } from "@/components/ConfirmDeleteModal";
+import { getAuthHeaders } from "@/lib/supabase";
 
 interface ExamQuestionItem {
   short_id: string;
@@ -43,8 +45,10 @@ function ExamDetailContent() {
     if (!exam) return;
     setDeleting(true);
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/api/exams/${encodeURIComponent(exam.exam_id)}`, {
         method: "DELETE",
+        headers: authHeaders,
       });
       if (!res.ok) throw new Error("Không thể xóa đề thi.");
       router.push("/exams");
@@ -137,7 +141,7 @@ function ExamDetailContent() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <Link
-                      href={`/q/${encodeURIComponent(q.short_id)}`}
+                      href={`/q/${encodeURIComponent(q.short_id)}?examId=${encodeURIComponent(exam.exam_id)}`}
                       className="inline-flex min-h-[32px] items-center gap-1 rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-100"
                     >
                       Câu {idx + 1} · {q.short_id}
@@ -156,10 +160,10 @@ function ExamDetailContent() {
                 </div>
                 {q.image_urls && q.image_urls.length > 0 && (
                   <div className="mt-3 flex justify-center">
-                    <img
+                    <SafeImage
                       src={q.image_urls[0]}
                       alt={`Hình minh họa ${q.short_id}`}
-                      className="max-h-56 w-auto max-w-full rounded-xl border border-slate-200 bg-white p-1.5"
+                      className="max-h-56 w-auto rounded-xl border border-slate-200 bg-white p-1.5"
                     />
                   </div>
                 )}

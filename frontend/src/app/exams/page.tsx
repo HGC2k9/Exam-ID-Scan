@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, FolderOpen, Download, ExternalLink, Calendar, FileText, Sparkles, Trash2 } from "lucide-react";
 import { ConfirmDeleteModal } from "@/components/ConfirmDeleteModal";
+import { getAuthHeaders } from "@/lib/supabase";
 
 interface ExamSummary {
   id: string;
@@ -42,8 +43,10 @@ export default function ExamsListPage() {
     if (!pendingDelete) return;
     setDeleting(true);
     try {
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/api/exams/${encodeURIComponent(pendingDelete.id)}`, {
         method: "DELETE",
+        headers: authHeaders,
       });
       if (!res.ok) throw new Error("Không thể xóa đề thi.");
       setExams((prev) => prev.filter((item) => item.id !== pendingDelete.id));
@@ -59,7 +62,8 @@ export default function ExamsListPage() {
   useEffect(() => {
     setLoading(true);
     const qs = sourceFilter === "all" ? "" : `?source_type=${sourceFilter}`;
-    fetch(`${API_BASE}/api/exams${qs}`)
+    getAuthHeaders()
+      .then((authHeaders) => fetch(`${API_BASE}/api/exams${qs}`, { headers: authHeaders }))
       .then(async (res) => {
         if (!res.ok) throw new Error("Không tải được danh sách kho đề.");
         return res.json();

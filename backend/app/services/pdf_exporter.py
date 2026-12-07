@@ -240,7 +240,7 @@ def _build_exam_html(exam_data: dict[str, Any], total_exam_pages: int) -> str:
     <html>
     <head>
       <style>
-        body {{ font-family: sans-serif; font-size: 10pt; color: #111827; line-height: 1.42; }}
+        body {{ font-family: "Droid Sans Fallback", "DejaVu Sans", sans-serif; font-size: 10pt; color: #111827; line-height: 1.42; }}
         .moet-hdr {{ width: 100%; border-collapse: collapse; margin-bottom: 8pt; }}
         .moet-hdr td {{ vertical-align: top; text-align: center; font-size: 9.5pt; }}
         .cand-tbl {{ width: 100%; border-collapse: collapse; margin-bottom: 10pt; border-bottom: 1pt solid #111827; padding-bottom: 6pt; }}
@@ -334,7 +334,7 @@ def _build_solutions_html(exam_data: dict[str, Any]) -> str:
     <html>
     <head>
       <style>
-        body {{ font-family: sans-serif; font-size: 9.8pt; color: #111827; line-height: 1.42; }}
+        body {{ font-family: "Droid Sans Fallback", "DejaVu Sans", sans-serif; font-size: 9.8pt; color: #111827; line-height: 1.42; }}
         h2 {{ text-align: center; font-size: 12pt; margin-bottom: 10pt; }}
         h3 {{ font-size: 10.5pt; color: #312e81; margin: 10pt 0 4pt 0; }}
         .quick-box {{ border: 0.8pt solid #c7d2fe; background: #eef2ff; padding: 6pt 8pt; margin-bottom: 10pt; }}
@@ -363,12 +363,15 @@ def export_exam_to_pdf(exam_data: dict[str, Any]) -> bytes:
 
     # Pass 2: Render phần Đề thi với đúng (Đề thi có Y trang) và footer Trang X/Y - Mã đề thi
     exam_doc = _render_story_to_doc(_build_exam_html(exam_data, total_exam_pages=total_exam_pages))
+    cjk_buffer = pymupdf.Font("cjk").buffer
     for i, page in enumerate(exam_doc):
         footer_text = f"Trang {i + 1}/{total_exam_pages} - Mã đề thi {exam_code}"
         rect = page.rect
+        page.insert_font(fontname="cjk_vi", fontbuffer=cjk_buffer)
         page.insert_text(
             pymupdf.Point(rect.width / 2 - 68, rect.height - 18),
             footer_text,
+            fontname="cjk_vi",
             fontsize=8.5,
             color=(0.3, 0.3, 0.35),
         )

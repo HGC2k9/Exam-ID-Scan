@@ -1,15 +1,17 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, XCircle, Eye, Maximize2, X } from "lucide-react";
 import QRCode from "qrcode";
 import { MathText } from "@/components/MathText";
+import { SafeImage } from "@/components/SafeImage";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 interface QuestionData {
   short_id: string;
+  exam_id?: string | null;
   question_type: "mcq" | "true_false" | "short_answer";
   content_latex: string;
   options: Record<string, string>;
@@ -29,6 +31,8 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 function QuestionCheckContent() {
   const params = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
+  const queryExamId = searchParams.get("examId");
   const shortId = decodeURIComponent(params.id || "").toUpperCase();
 
   const [question, setQuestion] = useState<QuestionData | null>(null);
@@ -150,17 +154,19 @@ function QuestionCheckContent() {
     }
   };
 
+  const backExamId = queryExamId || question?.exam_id || null;
+
   return (
     <main className="min-h-dvh bg-slate-50 text-slate-900 pt-safe pb-28 sm:pb-12">
       {/* Top sticky header cho mobile */}
       <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-md">
         <div className="mx-auto flex max-w-2xl items-center justify-between">
           <Link
-            href="/"
+            href={backExamId ? `/exams/${encodeURIComponent(backExamId)}` : "/"}
             className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-slate-700 active:text-slate-950"
           >
             <ArrowLeft className="h-4 w-4" />
-            Tra cứu khác
+            {backExamId ? "Về chi tiết đề" : "Tra cứu khác"}
           </Link>
           <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-bold tracking-wide text-indigo-700">
             {shortId}
@@ -225,11 +231,11 @@ function QuestionCheckContent() {
             {question.image_urls && question.image_urls.length > 0 && (
               <div className="mt-4 flex flex-col items-center gap-3">
                 {question.image_urls.map((src, i) => (
-                  <img
+                  <SafeImage
                     key={i}
                     src={src}
                     alt={`Hình minh họa ${question.short_id}`}
-                    className="max-h-72 w-auto max-w-full rounded-xl border border-slate-200 bg-white p-2"
+                    className="max-h-72 w-auto rounded-xl border border-slate-200 bg-white p-2"
                   />
                 ))}
               </div>

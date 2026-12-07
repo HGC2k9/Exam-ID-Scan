@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Upload, FileText, Loader2, ExternalLink, AlertCircle } from "lucide-react";
 import { MathText } from "@/components/MathText";
+import { getAuthHeaders } from "@/lib/supabase";
 
 interface ExtractedQuestion {
   short_id: string;
@@ -47,8 +48,10 @@ export default function UploadExamPage() {
       if (title.trim()) formData.append("title", title.trim());
       if (source.trim()) formData.append("school_or_source", source.trim());
 
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/api/exams/upload`, {
         method: "POST",
+        headers: authHeaders,
         body: formData,
       });
       const data = await res.json();
@@ -184,7 +187,11 @@ export default function UploadExamPage() {
                     )}
                   </div>
                   <Link
-                    href={`/q/${q.short_id}`}
+                    href={
+                      result.exam_id
+                        ? `/q/${q.short_id}?examId=${encodeURIComponent(result.exam_id)}`
+                        : `/q/${q.short_id}`
+                    }
                     className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg bg-slate-100 px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-200"
                   >
                     Mở <ExternalLink className="h-3.5 w-3.5" />

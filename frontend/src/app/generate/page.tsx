@@ -12,6 +12,8 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { MathText } from "@/components/MathText";
+import { SafeImage } from "@/components/SafeImage";
+import { getAuthHeaders } from "@/lib/supabase";
 
 interface GeneratedQuestion {
   short_id: string;
@@ -56,9 +58,10 @@ export default function GenerateExamPage() {
         .map((t) => t.trim())
         .filter(Boolean);
 
+      const authHeaders = await getAuthHeaders();
       const res = await fetch(`${API_BASE}/api/exams/generate`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...authHeaders },
         body: JSON.stringify({
           title: title.trim() || "Đề thi thử THPTQG 2027 - Toán",
           exam_code: examCode.trim() || "001",
@@ -265,7 +268,7 @@ export default function GenerateExamPage() {
                     )}
                   </div>
                   <Link
-                    href={`/q/${q.short_id}`}
+                    href={`/q/${q.short_id}?examId=${encodeURIComponent(exam.exam_id)}`}
                     className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg bg-slate-100 px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-200"
                   >
                     Mở <ExternalLink className="h-3.5 w-3.5" />
@@ -276,10 +279,10 @@ export default function GenerateExamPage() {
                 </div>
                 {q.image_urls && q.image_urls.length > 0 && (
                   <div className="mt-3 flex justify-center">
-                    <img
+                    <SafeImage
                       src={q.image_urls[0]}
                       alt={`Hình minh họa ${q.short_id}`}
-                      className="max-h-56 w-auto max-w-full rounded-xl border border-slate-200 bg-white p-1.5"
+                      className="max-h-56 w-auto rounded-xl border border-slate-200 bg-white p-1.5"
                     />
                   </div>
                 )}

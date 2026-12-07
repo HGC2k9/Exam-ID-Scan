@@ -63,10 +63,25 @@ def _apply_cache_headers(response: Response, q: dict) -> None:
         response.headers["Cache-Control"] = "private, no-store"
 
 
+def _attach_exam_id(q: dict) -> dict:
+    if q.get("exam_id") or not q.get("id"):
+        return q
+    sb = get_supabase_client()
+    if sb is None:
+        return q
+    try:
+        eq = sb.table("exam_questions").select("exam_id").eq("question_id", q["id"]).limit(1).execute()
+        if eq.data:
+            return {**q, "exam_id": eq.data[0]["exam_id"]}
+    except Exception:
+        pass
+    return q
+
+
 @router.get("/{short_id}", response_model=QuestionOut)
 def get_question(short_id: str, response: Response) -> QuestionOut:
     """Lấy đề bài (chưa kèm đáp án/lời giải) theo mã ID để học sinh làm thử."""
-    q = _get_question_or_404(short_id)
+    q = _attach_exam_id(_get_question_or_404(short_id))
     _apply_cache_headers(response, q)
     return QuestionOut(**q, qr_base64=generate_qr_base64(q["short_id"]))
 

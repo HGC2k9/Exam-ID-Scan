@@ -1,15 +1,32 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, Upload, Sparkles, QrCode, Camera, Share, FolderOpen } from "lucide-react";
+import { Search, Upload, Sparkles, QrCode, Camera, Share, FolderOpen, LogIn, LogOut, User } from "lucide-react";
 import { QrScannerModal } from "@/components/QrScannerModal";
+import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 export default function HomePage() {
   const [questionId, setQuestionId] = useState("M27-DEMO");
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
   const router = useRouter();
+
+  useEffect(() => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    sb.auth.getUser().then(({ data }) => {
+      setUserEmail(data.user?.email ?? null);
+    });
+  }, []);
+
+  const handleLogout = async () => {
+    const sb = getSupabaseBrowserClient();
+    if (!sb) return;
+    await sb.auth.signOut();
+    setUserEmail(null);
+  };
 
   const handleLookup = (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,7 +46,33 @@ export default function HomePage() {
 
   return (
     <main className="min-h-dvh bg-slate-50 text-slate-900 pt-safe pb-safe">
-      <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-14">
+      <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-12">
+        {/* Top Auth Bar */}
+        <div className="mb-5 flex items-center justify-end">
+          {userEmail ? (
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 shadow-sm">
+              <User className="h-3.5 w-3.5 text-indigo-600" />
+              <span className="max-w-[160px] truncate font-medium">{userEmail}</span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                aria-label="Đăng xuất"
+                className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-700 hover:bg-slate-200"
+              >
+                <LogOut className="h-3 w-3" /> Thoát
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:border-indigo-300"
+            >
+              <LogIn className="h-3.5 w-3.5 text-indigo-600" />
+              Đăng nhập / Tạo tài khoản
+            </Link>
+          )}
+        </div>
+
         {/* Header */}
         <div className="text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">

@@ -11,6 +11,16 @@ interface MathTextProps {
 const TABULAR_RE =
   /((?:\\begin\{center\}\s*)?\\begin\{tabular\}\{[^}]*\}[\s\S]*?\\end\{tabular\}(?:\s*\\end\{center\})?)/g;
 
+function normalizeMathDelimiters(raw: string): string {
+  return raw
+    .replace(/\\begin\{center\}|\\end\{center\}/g, "")
+    // Chuẩn hóa \[...\] và \(...\) sang $$...$$ và $...$
+    .replace(/\\\[([\s\S]*?)\\\]/g, (_, m) => `$$${m}$$`)
+    .replace(/\\\(([\s\S]*?)\\\)/g, (_, m) => `$${m}$`)
+    // Sửa lệnh LaTeX bị double-escape (VD: \\frac -> \frac) nhưng giữ nguyên \\ xuống dòng
+    .replace(/\\\\([a-zA-Z]+)/g, "\\$1");
+}
+
 function renderTabular(block: string, key: number) {
   const innerMatch = block.match(/\\begin\{tabular\}\{[^}]*\}([\s\S]*?)\\end\{tabular\}/);
   const body = innerMatch?.[1] ?? "";
@@ -20,7 +30,7 @@ function renderTabular(block: string, key: number) {
     .filter(Boolean);
 
   return (
-    <span key={key} className="my-2.5 block overflow-x-auto">
+    <span key={key} className="my-2.5 block overflow-x-auto max-w-full">
       <table className="mx-auto border-collapse border border-slate-300 bg-white text-center text-sm">
         <tbody>
           {rows.map((row, rIdx) => {
@@ -42,11 +52,7 @@ function renderTabular(block: string, key: number) {
 }
 
 function renderInlineMath(segment: string, keyPrefix: number) {
-  // Chuẩn hóa \[...\] và \(...\) sang $$...$$ và $...$
-  const normalized = segment
-    .replace(/\\\[([\s\S]*?)\\\]/g, (_, m) => `$$${m}$$`)
-    .replace(/\\\(([\s\S]*?)\\\)/g, (_, m) => `$${m}$`);
-
+  const normalized = normalizeMathDelimiters(segment);
   const parts = normalized.split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/g);
 
   return parts.map((part, idx) => {
@@ -60,7 +66,7 @@ function renderInlineMath(segment: string, keyPrefix: number) {
       return (
         <span
           key={key}
-          className="my-2 block overflow-x-auto"
+          className="my-2 block overflow-x-auto max-w-full"
           dangerouslySetInnerHTML={{ __html: html }}
         />
       );
@@ -73,6 +79,16 @@ function renderInlineMath(segment: string, keyPrefix: number) {
       });
       return <span key={key} dangerouslySetInnerHTML={{ __html: html }} />;
     }
+    // Nếu AI lỡ đặt \begin{array} ngoài $...$, tự bọc $$...$$ để KaTeX render
+    if (/\\begin\{array\}/.test(part)) {
+      const wrapped = part.replace(
+        /(\\begin\{array\}\{[^}]*\}[\s\S]*?\\end\{array\})/g,
+        (_, arr) => `$$${arr}$$`
+      );
+      if (wrapped !== part) {
+        return <span key={key}>{renderInlineMath(wrapped, keyPrefix * 100 + idx)}</span>;
+      }
+    }
     return <span key={key}>{part}</span>;
   });
 }
@@ -81,10 +97,10 @@ function renderInlineMath(segment: string, keyPrefix: number) {
  * Render văn bản có chứa công thức LaTeX ($...$, $$...$$, \(...\), \[...\]) và bảng \begin{tabular}.
  */
 export function MathText({ text, className = "" }: MathTextProps) {
-  const blocks = text.split(TABULAR_RE);
+  const blocks = (text || "").split(TABULAR_RE);
 
   return (
-    <span className={className}>
+    <span className={`break-words ${className}`}>
       {blocks.map((block, idx) =>
         /\\begin\{tabular\}/.test(block) ? renderTabular(block, idx) : renderInlineMath(block, idx)
       )}

@@ -20,3 +20,15 @@ export function getSupabaseBrowserClient(): SupabaseClient | null {
   }
   return browserClient;
 }
+
+export async function getAuthHeaders(): Promise<Record<string, string>> {
+  const sb = getSupabaseBrowserClient();
+  if (!sb) return {};
+  try {
+    const { data } = await sb.auth.getSession();
+    const token = data.session?.access_token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}

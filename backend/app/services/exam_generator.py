@@ -56,6 +56,7 @@ def generate_thptqg_exam(
     mcq_count: int = 12,
     true_false_count: int = 4,
     short_answer_count: int = 6,
+    created_by: str | None = None,
 ) -> dict[str, Any]:
     """Sinh đề chuẩn Bộ GD&ĐT (12 MCQ + 4 Đúng/Sai + 6 Trả lời ngắn), kiểm chứng SymPy và lưu DB."""
     if not settings.gemini_api_key:
@@ -116,19 +117,16 @@ Mỗi phần tử gồm:
     sb = get_supabase_client()
     exam_id = str(uuid.uuid4())
     if sb is not None:
-        exam_res = (
-            sb.table("exams")
-            .insert(
-                {
-                    "title": title,
-                    "source_type": "generated",
-                    "exam_year": 2027,
-                    "curriculum": "GDPT_2018",
-                    "metadata": {"mode": mode, "topics": topics, "exam_code": exam_code},
-                }
-            )
-            .execute()
-        )
+        exam_payload: dict[str, Any] = {
+            "title": title,
+            "source_type": "generated",
+            "exam_year": 2027,
+            "curriculum": "GDPT_2018",
+            "metadata": {"mode": mode, "topics": topics, "exam_code": exam_code},
+        }
+        if created_by:
+            exam_payload["created_by"] = created_by
+        exam_res = sb.table("exams").insert(exam_payload).execute()
         if exam_res.data:
             exam_id = exam_res.data[0]["id"]
 
@@ -157,6 +155,7 @@ Mỗi phần tử gồm:
             "is_ai_generated": True,
             "is_math_verified": is_verified,
             "is_public": True,
+            "created_by": created_by,
         }
 
         if sb is not None:
@@ -187,14 +186,20 @@ Mỗi phần tử gồm:
     return exam_bundle
 
 
-def list_saved_exams(source_type: str | None = None, limit: int = 50) -> list[dict[str, Any]]:
-    """Lấy danh sách đề đã upload hoặc đã sinh (mới nhất trước), kèm số lượng câu hỏi."""
+def list_saved_exams(
+    source_type: str | None = None,
+    limit: int = 50,
+    created_by: str | None = None,
+) -> list[dict[str, Any]]:
+    """Lấy danh sách đề đã upload hoặc đã sinh (mới nhất trước), lọc theo chủ sở hữu nếu đã đăng nhập."""
     sb = get_supabase_client()
     if sb is not None:
         try:
             query = sb.table("exams").select("*, exam_questions(count)").order("created_at", desc=True).limit(limit)
             if source_type in {"upload", "generated"}:
                 query = query.eq("source_type", source_type)
+            if created_by:
+                query = query.eq("created_by", created_by)
             res = query.execute()
             rows = []
             for row in res.data or []:

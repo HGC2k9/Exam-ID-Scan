@@ -1,4 +1,5 @@
-from fastapi import APIRouter, File, Form, HTTPException, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
+from app.core.auth import get_optional_user_id
 from app.models.schemas import GenerateExamRequest
 from app.services.exam_generator import (
     delete_exam,
@@ -18,6 +19,7 @@ async def upload_exam_pdf(
     title: str | None = Form(None),
     school_or_source: str | None = Form(None),
     exam_year: int = Form(2027),
+    user_id: str | None = Depends(get_optional_user_id),
 ):
     """Nhận file PDF đề thi, tách câu hỏi chuẩn 3 dạng + LaTeX + crop hình vẽ + cấp mã ID."""
     if not file.filename or not file.filename.lower().endswith(".pdf"):
@@ -34,6 +36,7 @@ async def upload_exam_pdf(
             title=title,
             school_or_source=school_or_source,
             exam_year=exam_year,
+            created_by=user_id,
         )
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
@@ -42,7 +45,10 @@ async def upload_exam_pdf(
 
 
 @router.post("/generate")
-async def generate_exam(payload: GenerateExamRequest):
+async def generate_exam(
+    payload: GenerateExamRequest,
+    user_id: str | None = Depends(get_optional_user_id),
+):
     """Sinh đề chuẩn THPTQG chương trình mới (12 MCQ + 4 Đúng/Sai + 6 Trả lời ngắn) + SymPy verify."""
     try:
         return generate_thptqg_exam(
@@ -53,6 +59,7 @@ async def generate_exam(payload: GenerateExamRequest):
             mcq_count=payload.mcq_count,
             true_false_count=payload.true_false_count,
             short_answer_count=payload.short_answer_count,
+            created_by=user_id,
         )
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
@@ -61,9 +68,12 @@ async def generate_exam(payload: GenerateExamRequest):
 
 
 @router.get("")
-async def list_exams(source_type: str | None = Query(None)):
+async def list_exams(
+    source_type: str | None = Query(None),
+    user_id: str | None = Depends(get_optional_user_id),
+):
     """Lấy danh sách các đề đã upload và đã sinh (mới nhất trước)."""
-    return {"exams": list_saved_exams(source_type=source_type)}
+    return {"exams": list_saved_exams(source_type=source_type, created_by=user_id)}
 
 
 @router.get("/{exam_id}")
