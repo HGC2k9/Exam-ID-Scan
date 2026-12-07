@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException
+from app.core.supabase_client import get_supabase_client
 from app.models.schemas import (
     CheckAnswerRequest,
     CheckAnswerResponse,
@@ -9,7 +10,7 @@ from app.services.qr_service import generate_qr_base64
 
 router = APIRouter(prefix="/api/questions", tags=["questions"])
 
-# Dữ liệu mẫu để test luồng check ID ngay khi chưa kết nối Supabase
+# Fallback mẫu khi chưa cấu hình Supabase hoặc chưa có dữ liệu trong DB
 _DEMO_QUESTIONS: dict[str, dict] = {
     "M27-DEMO": {
         "short_id": "M27-DEMO",
@@ -33,10 +34,20 @@ _DEMO_QUESTIONS: dict[str, dict] = {
 
 def _get_question_or_404(short_id: str) -> dict:
     normalized = short_id.strip().upper()
+    sb = get_supabase_client()
+    if sb is not None:
+        res = sb.table("questions").select("*").eq("short_id", normalized).limit(1).execute()
+        if res.data:
+            return res.data[0]
+
     question = _DEMO_QUESTIONS.get(normalized)
     if not question:
         raise HTTPException(status_code=404, detail=f"Không tìm thấy câu hỏi với mã ID: {normalized}")
     return question
+
+
+def _normalize_num_str(val: str) -> str:
+    return val.strip().replace(",", ".").replace(" ", "")
 
 
 @router.get("/{short_id}", response_model=QuestionOut)
@@ -55,7 +66,7 @@ def get_question_solution(short_id: str) -> QuestionSolutionOut:
 
 @router.post("/{short_id}/check", response_model=CheckAnswerResponse)
 def check_question_answer(short_id: str, payload: CheckAnswerRequest) -> CheckAnswerResponse:
-    """Chấm đáp án học sinh gửi lên và trả về lời giải chi tiết."""
+    """Chấm đáp án học sinh gửi lên, lưu lịch sử vào Supabase (nếu có) và trả về lời giải."""
     q = _get_question_or_404(short_id)
     q_type = q["question_type"]
     correct = q["answer"]
@@ -66,9 +77,25 @@ def check_question_answer(short_id: str, payload: CheckAnswerRequest) -> CheckAn
     elif q_type == "true_false":
         is_correct = all(bool(user_ans.get(k)) == bool(correct.get(k)) for k in ("a", "b", "c", "d"))
     else:
-        val = str(user_ans.get("value", "")).strip()
-        accepted = [str(correct.get("value", "")).strip(), *[str(x).strip() for x in correct.get("alternatives", [])]]
-        is_correct = val in accepted
+        val = _normalize_num_str(str(user_ans.get("value", "")))
+        accepted = [
+            _normalize_num_str(str(correct.get("value", ""))),
+            *[_normalize_num_str(str(x)) for x in correct.get("alternatives", [])],
+        ]
+        is_correct = bool(val) and val in accepted
+
+    sb = get_supabase_client()
+    if sb is not None and q.get("id"):
+        try:
+            sb.table("question_attempts").insert(
+                {
+                    "question_id": q["id"],
+                    "user_answer": user_ans,
+                    "is_correct": is_correct,
+                }
+            ).execute()
+        except Exception:
+            pass  # shortcut: không làm gián đoạn phản hồi chấm bài nếu log attempt lỗi
 
     return CheckAnswerResponse(
         short_id=q["short_id"],

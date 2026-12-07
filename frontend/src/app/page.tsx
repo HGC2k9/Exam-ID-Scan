@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, Upload, Sparkles, QrCode, Camera, Share } from "lucide-react";
 import { QrScannerModal } from "@/components/QrScannerModal";
@@ -92,7 +93,10 @@ export default function HomePage() {
 
         {/* 2 luồng tính năng chính */}
         <div className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <Link
+            href="/upload"
+            className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-300 active:scale-[0.99]"
+          >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
               <Upload className="h-5 w-5" />
             </div>
@@ -100,9 +104,12 @@ export default function HomePage() {
             <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
               Tự động tách từng câu hỏi, chuyển công thức sang LaTeX, cắt hình vẽ và cấp mã ID + QR riêng.
             </p>
-          </div>
+          </Link>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <Link
+            href="/generate"
+            className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-300 active:scale-[0.99]"
+          >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
               <Sparkles className="h-5 w-5" />
             </div>
@@ -110,7 +117,7 @@ export default function HomePage() {
             <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
               Tạo đề thi thử THPTQG mới từ kho câu hỏi hoặc AI biến thể có kiểm chứng SymPy, xuất PDF kèm QR.
             </p>
-          </div>
+          </Link>
         </div>
       </div>
 
