@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, XCircle, Eye } from "lucide-react";
@@ -24,7 +24,7 @@ interface CheckResult {
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-export default function QuestionCheckPage() {
+function QuestionCheckContent() {
   const params = useParams<{ id: string }>();
   const shortId = decodeURIComponent(params.id || "").toUpperCase();
 
@@ -278,5 +278,19 @@ export default function QuestionCheckPage() {
         </div>
       )}
     </main>
+  );
+}
+
+export default function QuestionCheckPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-dvh bg-slate-50 px-4 py-10 text-center text-sm text-slate-500">
+          Đang tải câu hỏi...
+        </main>
+      }
+    >
+      <QuestionCheckContent />
+    </Suspense>
   );
 }
