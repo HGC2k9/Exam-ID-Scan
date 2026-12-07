@@ -1,3 +1,4 @@
+import base64
 import json
 import uuid
 from typing import Any
@@ -40,20 +41,32 @@ def _fetch_rag_examples(topics: list[str], limit: int = 8) -> list[dict[str, Any
         return []
 
 
+def _svg_to_data_uri(svg_raw: str | None) -> list[str]:
+    if not svg_raw or "<svg" not in svg_raw:
+        return []
+    encoded = base64.b64encode(svg_raw.strip().encode("utf-8")).decode("ascii")
+    return [f"data:image/svg+xml;base64,{encoded}"]
+
+
 def generate_thptqg_exam(
     title: str,
     mode: str,
     topics: list[str],
+    exam_code: str = "001",
     mcq_count: int = 12,
     true_false_count: int = 4,
     short_answer_count: int = 6,
 ) -> dict[str, Any]:
-    """Sinh đề chuẩn THPTQG GDPT 2018 (12 MCQ + 4 Đúng/Sai + 6 Trả lời ngắn), kiểm chứng SymPy và lưu DB."""
+    """Sinh đề chuẩn Bộ GD&ĐT (12 MCQ + 4 Đúng/Sai + 6 Trả lời ngắn), kiểm chứng SymPy và lưu DB."""
     if not settings.gemini_api_key:
         raise RuntimeError("Chưa cấu hình GEMINI_API_KEY để sinh đề.")
 
     examples = _fetch_rag_examples(topics)
-    topics_text = ", ".join(topics) if topics else "Tổng hợp Toán 12 GDPT 2018 (Hàm số, Tích phân, Oxyz, Xác suất, Hình học không gian)"
+    topics_text = ", ".join(topics) if topics else (
+        "Ứng dụng đạo hàm khảo sát hàm số, Nguyên hàm - Tích phân, Hình học không gian cổ điển & Oxyz, "
+        "Xác suất có điều kiện - Công thức xác suất toàn phần - Định lý Bayes, Thống kê mẫu số liệu ghép nhóm, "
+        "Cấp số cộng/cấp số nhân, Phương trình mũ/logarit/lượng giác"
+    )
     examples_json = json.dumps(examples[:6], ensure_ascii=False) if examples else "[]"
 
     mode_instruction = {
@@ -62,25 +75,30 @@ def generate_thptqg_exam(
         "hybrid": "KẾT HỢP hài hòa giữa biến thể từ kho đề tham khảo và sáng tạo câu mới chuẩn cấu trúc GDPT 2018.",
     }.get(mode, "KẾT HỢP biến thể và câu mới.")
 
-    prompt = f"""Bạn là chuyên gia ra đề thi Tốt nghiệp THPT môn Toán (chương trình GDPT 2018).
-Hãy tạo một đề thi hoàn chỉnh gồm đúng:
-- {mcq_count} câu "mcq" (Trắc nghiệm 4 lựa chọn A, B, C, D)
-- {true_false_count} câu "true_false" (Đúng/Sai, mỗi câu 4 ý a, b, c, d)
-- {short_answer_count} câu "short_answer" (Trả lời ngắn, đáp án là số hoặc phân số gọn)
+    prompt = f"""Bạn là chuyên gia khảo thí cấp Quốc gia của Bộ Giáo dục và Đào tạo Việt Nam.
+Hãy biên soạn một đề thi thử Tốt nghiệp THPT môn Toán (Mã đề thi: {exam_code}) theo chương trình GDPT 2018 gồm đúng:
+- {mcq_count} câu "mcq" (Phần I: từ Nhận biết đến Vận dụng, 4 lựa chọn A, B, C, D)
+- {true_false_count} câu "true_false" (Phần II: mỗi câu gồm 1 tình huống dẫn và 4 ý a, b, c, d tăng tiến rõ rệt từ Nhận biết -> Thông hiểu -> Vận dụng -> Vận dụng cao)
+- {short_answer_count} câu "short_answer" (Phần III: 6 bài toán Vận dụng & Vận dụng cao; cuối mỗi câu BẮT BUỘC có quy ước làm tròn chuẩn Bộ GD&ĐT nếu kết quả không nguyên, VD: "(kết quả làm tròn đến hàng phần mười)" hoặc "(kết quả làm tròn đến hàng phần trăm)").
 
-Chủ đề trọng tâm: {topics_text}
-Chế độ ra đề: {mode_instruction}
-Dữ liệu tham khảo (RAG): {examples_json}
+YÊU CẦU CHUYÊN MÔN & SÁNG TẠO:
+1. Bao quát đầy đủ các mạch kiến thức: {topics_text}.
+2. Chế độ ra đề: {mode_instruction}
+3. Dữ liệu tham khảo (RAG): {examples_json}
+4. Tuyệt đối không lặp lại mô-típ lối mòn. Khai thác bài toán thực tế (tối ưu hóa kinh tế/kỹ thuật, chuyển động qua đồ thị, quy hoạch tuyến tính, xác suất thực tiễn, tọa độ hóa vật thể Oxyz...).
+5. Phần III có ít nhất 1 bài toán xác suất gắn với mô hình hình học/tổ hợp/kỹ thuật bắt buộc có hình vẽ minh họa.
+6. Sử dụng 100% ngôn ngữ toán học chuẩn xác: mọi công thức, biểu thức, ký hiệu, bảng biến thiên và bảng số liệu ghép nhóm (dùng `\\begin{{array}}...\\end{{array}}`) bọc trong `$...$` hoặc `$$...$$`.
 
-Trả về JSON array với đúng {mcq_count + true_false_count + short_answer_count} phần tử, thứ tự từ mcq -> true_false -> short_answer.
+Trả về JSON array với đúng {mcq_count + true_false_count + short_answer_count} phần tử, thứ tự mcq -> true_false -> short_answer.
 Mỗi phần tử gồm:
 - "question_type": "mcq" | "true_false" | "short_answer"
-- "content_latex": đề bài rõ ràng, công thức bọc trong $...$
+- "content_latex": đề bài rõ ràng, 100% ký hiệu toán học trong $...$ hoặc $$...$$
 - "options": {{"A":"...","B":"...","C":"...","D":"..."}} (mcq) | {{"a":"...","b":"...","c":"...","d":"..."}} (true_false) | {{}} (short_answer)
 - "answer": {{"correct":"A"}} | {{"a":true,"b":false,"c":true,"d":false}} | {{"value":"12.5"}}
-- "solution_latex": lời giải chi tiết từng bước + $...$
+- "solution_latex": hướng dẫn giải chi tiết, chặt chẽ từng bước bằng LaTeX
 - "topic": tên chuyên đề ngắn
 - "difficulty": "nhan_biet" | "thong_hieu" | "van_dung" | "van_dung_cao"
+- "svg_diagram": null hoặc chuỗi `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" width="320" height="195">...</svg>` vẽ hình học không gian/Oxyz/đồ thị/mô hình xác suất (nét đứt `stroke-dasharray="5,4"` cho đường khuất, đầy đủ ký hiệu điểm, trục tọa độ, góc vuông và số liệu).
 - "sympy_check": tùy chọn {{"expr": "...", "expected": "..."}} để kiểm chứng tính toán nếu là biểu thức số.
 """
 
@@ -106,7 +124,7 @@ Mỗi phần tử gồm:
                     "source_type": "generated",
                     "exam_year": 2027,
                     "curriculum": "GDPT_2018",
-                    "metadata": {"mode": mode, "topics": topics},
+                    "metadata": {"mode": mode, "topics": topics, "exam_code": exam_code},
                 }
             )
             .execute()
@@ -132,7 +150,7 @@ Mỗi phần tử gồm:
             "options": item.get("options") or {},
             "answer": item.get("answer") or {},
             "solution_latex": str(item.get("solution_latex", "")).strip(),
-            "image_urls": [],
+            "image_urls": _svg_to_data_uri(item.get("svg_diagram")),
             "grade": 12,
             "topic": item.get("topic") or "Toán 12",
             "difficulty": item.get("difficulty") or "thong_hieu",
@@ -159,6 +177,7 @@ Mỗi phần tử gồm:
 
     exam_bundle = {
         "exam_id": exam_id,
+        "exam_code": exam_code,
         "title": title,
         "mode": mode,
         "total_questions": len(saved_questions),
@@ -252,6 +271,7 @@ def get_exam_for_export(exam_id: str) -> dict[str, Any] | None:
             )
     return {
         "exam_id": exam_id,
+        "exam_code": (exam_row.get("metadata") or {}).get("exam_code", "001"),
         "title": exam_row["title"],
         "source_type": exam_row.get("source_type"),
         "school_or_source": exam_row.get("school_or_source"),

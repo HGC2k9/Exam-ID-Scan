@@ -38,6 +38,7 @@ class CheckAnswerResponse(BaseModel):
 
 class GenerateExamRequest(BaseModel):
     title: str = "Đề thi thử THPTQG 2027 - Toán (Chuẩn GDPT 2018)"
+    exam_code: str = "001"
     mode: Literal["variation", "ai_new", "hybrid"] = "hybrid"
     topics: list[str] = Field(default_factory=list)
     mcq_count: int = 12

@@ -17,6 +17,7 @@ interface GeneratedQuestion {
   short_id: string;
   question_type: "mcq" | "true_false" | "short_answer";
   content_latex: string;
+  image_urls?: string[];
   topic?: string;
   is_math_verified: boolean;
 }
@@ -33,6 +34,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 export default function GenerateExamPage() {
   const [title, setTitle] = useState("Đề thi thử THPTQG 2027 - Toán (Chuẩn GDPT 2018)");
+  const [examCode, setExamCode] = useState("001");
   const [mode, setMode] = useState<"hybrid" | "variation" | "ai_new">("hybrid");
   const [topicsText, setTopicsText] = useState("");
   const [mcqCount, setMcqCount] = useState(12);
@@ -59,6 +61,7 @@ export default function GenerateExamPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: title.trim() || "Đề thi thử THPTQG 2027 - Toán",
+          exam_code: examCode.trim() || "001",
           mode,
           topics,
           mcq_count: mcqCount,
@@ -98,17 +101,32 @@ export default function GenerateExamPage() {
           onSubmit={handleGenerate}
           className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
         >
-          <div>
-            <label htmlFor="gen-title" className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
-              Tiêu đề đề thi
-            </label>
-            <input
-              id="gen-title"
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 px-3.5 text-base outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
-            />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <label htmlFor="gen-title" className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                Tiêu đề đề thi
+              </label>
+              <input
+                id="gen-title"
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 px-3.5 text-base outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+              />
+            </div>
+            <div>
+              <label htmlFor="gen-code" className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                Mã đề thi
+              </label>
+              <input
+                id="gen-code"
+                type="text"
+                value={examCode}
+                onChange={(e) => setExamCode(e.target.value)}
+                placeholder="001"
+                className="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 px-3.5 text-base font-semibold outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"
+              />
+            </div>
           </div>
 
           <div>
@@ -256,6 +274,15 @@ export default function GenerateExamPage() {
                 <div className="mt-2.5 text-sm leading-relaxed text-slate-800">
                   <MathText text={q.content_latex} />
                 </div>
+                {q.image_urls && q.image_urls.length > 0 && (
+                  <div className="mt-3 flex justify-center">
+                    <img
+                      src={q.image_urls[0]}
+                      alt={`Hình minh họa ${q.short_id}`}
+                      className="max-h-56 w-auto max-w-full rounded-xl border border-slate-200 bg-white p-1.5"
+                    />
+                  </div>
+                )}
               </div>
             ))}
           </section>

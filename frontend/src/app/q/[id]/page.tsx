@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, XCircle, Eye } from "lucide-react";
+import { ArrowLeft, CheckCircle2, XCircle, Eye, Maximize2, X } from "lucide-react";
 import { MathText } from "@/components/MathText";
 
 interface QuestionData {
@@ -11,6 +11,7 @@ interface QuestionData {
   question_type: "mcq" | "true_false" | "short_answer";
   content_latex: string;
   options: Record<string, string>;
+  image_urls?: string[];
   topic?: string;
   difficulty?: string;
   qr_base64?: string;
@@ -35,6 +36,7 @@ function QuestionCheckContent() {
   const [shortInput, setShortInput] = useState<string>("");
   const [result, setResult] = useState<CheckResult | null>(null);
   const [loading, setLoading] = useState(true);
+  const [qrZoom, setQrZoom] = useState(false);
 
   useEffect(() => {
     if (!shortId) return;
@@ -139,11 +141,21 @@ function QuestionCheckContent() {
                 )}
               </div>
               {question.qr_base64 && (
-                <img
-                  src={question.qr_base64}
-                  alt={`QR ${question.short_id}`}
-                  className="h-12 w-12 shrink-0 rounded border border-slate-100"
-                />
+                <button
+                  type="button"
+                  onClick={() => setQrZoom(true)}
+                  aria-label="Phóng to mã QR"
+                  className="group flex shrink-0 flex-col items-center rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm transition hover:border-indigo-400"
+                >
+                  <img
+                    src={question.qr_base64}
+                    alt={`QR ${question.short_id}`}
+                    className="h-24 w-24 sm:h-28 sm:w-28"
+                  />
+                  <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-600">
+                    <Maximize2 className="h-3 w-3" /> Phóng to QR
+                  </span>
+                </button>
               )}
             </div>
 
@@ -151,6 +163,20 @@ function QuestionCheckContent() {
             <div className="mt-4 text-[15px] leading-relaxed text-slate-900 sm:text-base">
               <MathText text={question.content_latex} />
             </div>
+
+            {/* Hình vẽ / Đồ thị minh họa */}
+            {question.image_urls && question.image_urls.length > 0 && (
+              <div className="mt-4 flex flex-col items-center gap-3">
+                {question.image_urls.map((src, i) => (
+                  <img
+                    key={i}
+                    src={src}
+                    alt={`Hình minh họa ${question.short_id}`}
+                    className="max-h-72 w-auto max-w-full rounded-xl border border-slate-200 bg-white p-2"
+                  />
+                ))}
+              </div>
+            )}
 
             {/* Phần trả lời theo từng loại câu hỏi */}
             {question.question_type === "mcq" && (
@@ -274,6 +300,39 @@ function QuestionCheckContent() {
               <Eye className="h-4 w-4" />
               Lời giải
             </button>
+          </div>
+        </div>
+      )}
+      {/* Modal phóng to QR để quét cực dễ */}
+      {qrZoom && question?.qr_base64 && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mã QR phóng to"
+          onClick={() => setQrZoom(false)}
+        >
+          <div
+            className="w-full max-w-xs rounded-3xl bg-white p-6 text-center shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-bold text-indigo-700">{question.short_id}</span>
+              <button
+                type="button"
+                onClick={() => setQrZoom(false)}
+                aria-label="Đóng mã QR"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <img
+              src={question.qr_base64}
+              alt={`QR ${question.short_id}`}
+              className="mx-auto mt-3 h-60 w-60 rounded-xl border border-slate-100"
+            />
+            <p className="mt-3 text-xs text-slate-500">Quét mã để mở nhanh câu hỏi này</p>
           </div>
         </div>
       )}

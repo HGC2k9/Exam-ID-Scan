@@ -10,6 +10,7 @@ interface ExamQuestionItem {
   short_id: string;
   question_type: "mcq" | "true_false" | "short_answer";
   content_latex: string;
+  image_urls?: string[];
   topic?: string;
   is_math_verified?: boolean;
   section?: number;
@@ -122,6 +123,15 @@ function ExamDetailContent() {
                 <div className="mt-2.5 text-sm leading-relaxed text-slate-800">
                   <MathText text={q.content_latex} />
                 </div>
+                {q.image_urls && q.image_urls.length > 0 && (
+                  <div className="mt-3 flex justify-center">
+                    <img
+                      src={q.image_urls[0]}
+                      alt={`Hình minh họa ${q.short_id}`}
+                      className="max-h-56 w-auto max-w-full rounded-xl border border-slate-200 bg-white p-1.5"
+                    />
+                  </div>
+                )}
               </div>
             ))}
           </div>

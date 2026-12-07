@@ -48,6 +48,7 @@ async def generate_exam(payload: GenerateExamRequest):
             title=payload.title,
             mode=payload.mode,
             topics=payload.topics,
+            exam_code=payload.exam_code,
             mcq_count=payload.mcq_count,
             true_false_count=payload.true_false_count,
             short_answer_count=payload.short_answer_count,
@@ -81,8 +82,11 @@ async def download_exam_pdf(exam_id: str):
         raise HTTPException(status_code=404, detail="Không tìm thấy đề thi để xuất PDF.")
 
     pdf_bytes = export_exam_to_pdf(exam_data)
+    exam_code = exam_data.get("exam_code") or "001"
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="de-thi-{exam_id[:8]}.pdf"'},
+        headers={
+            "Content-Disposition": f'attachment; filename="De_Thi_Thu_Toan_THPTQG_Ma_{exam_code}.pdf"'
+        },
     )
