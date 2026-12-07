@@ -1,3 +1,4 @@
+import sys
 from fastapi import APIRouter, HTTPException
 from app.core.supabase_client import get_supabase_client
 from app.models.schemas import (
@@ -36,9 +37,12 @@ def _get_question_or_404(short_id: str) -> dict:
     normalized = short_id.strip().upper()
     sb = get_supabase_client()
     if sb is not None:
-        res = sb.table("questions").select("*").eq("short_id", normalized).limit(1).execute()
-        if res.data:
-            return res.data[0]
+        try:
+            res = sb.table("questions").select("*").eq("short_id", normalized).limit(1).execute()
+            if res.data:
+                return res.data[0]
+        except Exception as exc:
+            print(f"[supabase] lookup failed for {normalized}: {exc}", file=sys.stderr)
 
     question = _DEMO_QUESTIONS.get(normalized)
     if not question:

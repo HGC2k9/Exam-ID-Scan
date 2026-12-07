@@ -30,7 +30,7 @@ def parse_exam_page_with_gemini(image_bytes: bytes) -> list[dict[str, Any]]:
     """Dùng Gemini Multimodal tách câu hỏi, LaTeX, lời giải và tọa độ hình vẽ từ 1 trang PDF."""
     client = _get_genai_client()
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model=settings.gemini_model,
         contents=[
             types.Part.from_bytes(data=image_bytes, mime_type="image/png"),
             _PARSE_PROMPT,
